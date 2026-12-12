@@ -4,7 +4,7 @@ const { randomUUID } = require("node:crypto");
 const { parseDocument } = require("htmlparser2");
 
 const configPath = path.join(__dirname, "..", "_data", "leagueSyncConfig.json");
-const outputPath = path.join(__dirname, "..", "_data", "league_table_sync.json");
+const outputPath = path.join(__dirname, "..", "_data", "league_table.json");
 const fields = {
   pos: ["#", "poradi", "por", "pozice", "p", "c"],
   name: ["klub", "tym", "druzstvo"],
@@ -156,7 +156,7 @@ async function syncStandings(config, destination, fetchImpl = fetch) {
     season: config.season,
     competition: config.competition,
     sourceUrl: config.sourceUrl,
-    syncedAt: new Date().toISOString(),
+    verifiedAt: new Date().toISOString().slice(0, 10),
     teams
   };
   const temporary = `${destination}.${randomUUID()}.tmp`;
@@ -171,7 +171,7 @@ async function syncStandings(config, destination, fetchImpl = fetch) {
 
 if (require.main === module) {
   syncStandings(JSON.parse(fs.readFileSync(configPath, "utf8")), outputPath)
-    .then((snapshot) => console.log(`Synchronizováno ${snapshot.teams.length} týmů: ${snapshot.syncedAt}`))
+    .then((snapshot) => console.log(`Synchronizováno ${snapshot.teams.length} týmů: ${snapshot.verifiedAt}`))
     .catch((error) => {
       console.error(`Synchronizace tabulky selhala: ${error.message}`);
       process.exitCode = 1;

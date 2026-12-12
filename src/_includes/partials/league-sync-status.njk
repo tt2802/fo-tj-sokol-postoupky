@@ -1,8 +1,7 @@
 <p class="muted league-sync-status">
-  {% if leagueTableComputed.syncedAt %}
-    Poslední úspěšná synchronizace: <time datetime="{{ leagueTableComputed.syncedAt }}">{{ leagueTableComputed.syncedAt | czDateTime }}</time>.
-  {% else %}
-    Ručně spravovaná data.
+  Ručně spravovaná data.
+  {% if leagueTableComputed.verifiedAt %}
+    Data ověřena: <time datetime="{{ leagueTableComputed.verifiedAt }}">{{ leagueTableComputed.verifiedAt | czDate }}</time>.
   {% endif %}
   Automatická aktualizace je nyní vypnutá.
   <a class="card-link page-text-link" href="{{ leagueTableComputed.sourceUrl }}" target="_blank" rel="noopener noreferrer">Oficiální tabulka na Fotbal.cz ↗</a>

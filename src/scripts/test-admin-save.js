@@ -70,6 +70,18 @@ test("admin gallery save merges selected photos without duplicates", async () =>
   });
 });
 
+test("admin preserves standings metadata and explicitly entered values", async () => {
+  const { preSave } = await setup();
+  const table = {
+    season: "2026/2027", competition: "9. liga", sourceUrl: "https://www.fotbal.cz/tabulka",
+    verifiedAt: "2026-12-12",
+    teams: [{ pos: 1, name: "Postoupky", played: 2, wins: 1, draws: 0, losses: 1, goalsFor: 3, goalsAgainst: 2, points: 4 }]
+  };
+  assert.deepEqual(preSave({ entry: entry("src/_data/league_table.json", table) }).toJS(), table);
+  table.verifiedAt = "";
+  assert.deepEqual(preSave({ entry: entry("src/_data/league_table.json", table) }).toJS(), table);
+});
+
 test("admin blocks unsafe saves when dependencies are missing or deletion is cancelled", async () => {
   const { preSave, context } = await setup();
   assert.throws(() => preSave({ entry: entry("src/_data/calendar_events.json", { items: [] }) }), /Uložení zrušeno/);

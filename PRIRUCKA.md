@@ -36,10 +36,13 @@ Pokud změna není vidět:
 
 Automatická aktualizace je vypnutá: Fotbal.cz při ověření z GitHub Actions
 vrátil HTTP 403. Web nyní zobrazuje ručně spravovanou tabulku. Upravuje se
-v administraci v **Zápasy → Tabulka soutěže**; odehrané zápasy a body se
-počítají z výher, remíz a proher. Pořadí při shodě bodů se určuje podle skóre
-a nemusí odpovídat oficiálním pravidlům, proto tabulku porovnávejte s Fotbal.cz.
-Ruční data nejsou označena jako ověřená ani jako úspěšná synchronizace.
+v administraci v **Zápasy → Tabulka soutěže** nebo přímo v souboru
+`src/_data/league_table.json`. Údaje včetně pořadí, odehraných zápasů a bodů
+se nepřepočítávají: po každém kole zapište všechny hodnoty podle oficiální
+tabulky a řádky seřaďte ve správném pořadí. Skóre tvoří `goalsFor` a
+`goalsAgainst`. Do `verifiedAt` zapište datum ověření celé tabulky ve formátu
+`RRRR-MM-DD`, jinak pole ponechte prázdné nebo jej vymažte. Neověřená data
+nemají na webu uvedené datum ověření.
 
 Ruční volba **sync_standings** ve workflow **Deploy to GitHub Pages** zůstává
 pro pozdější ověření přístupu; dokud zdroj přístup nepovolí, nespouštějte ji.
@@ -50,10 +53,9 @@ Zdroj, sezonu, přesný název soutěže a očekávaný počet týmů lze změni
 administraci v **Nastavení → Zdroj tabulky mužů** nebo v
 `src/_data/leagueSyncConfig.json`. Počet 10 vychází ze současných ručních dat
 a před případným spuštěním je nutné jej ověřit na Fotbal.cz. Konfiguraci je třeba při
-změně soutěže či sezony upravit společně. Dokud nové stažení neprojde,
-zůstává zobrazena poslední úspěšně stažená tabulka včetně její původní sezony.
-Úpravy ruční tabulky v administraci slouží jako záloha před první synchronizací;
-po jejím úspěchu má přednost poslední ověřený snímek.
+změně soutěže či sezony upravit společně. Při úspěšném ručním importu se
+stejný datový soubor nahradí ověřenými daty; při chybě zůstane beze změny.
+Pro běžnou ruční úpravu sezony a odkazu upravte přímo tabulku v administraci.
 
 Pro obnovení automatizace nejprve požádejte FAČR nebo OFS o schválený export
 a podmínky jeho použití. Současný skript je určen pro stránku Fotbal.cz, nikoli

@@ -60,41 +60,46 @@ test("failed downloads and invalid pages leave the last snapshot untouched", asy
   const snapshot = await syncStandings(config, destination, async () => response(html));
   assert.deepEqual(JSON.parse(fs.readFileSync(destination, "utf8")), snapshot);
   assert.equal(snapshot.teams[0].points, 7);
-  assert.ok(!Number.isNaN(Date.parse(snapshot.syncedAt)));
+  assert.match(snapshot.verifiedAt, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("men's table renders official order, source values and synchronization time", () => {
-  const modulePath = require.resolve("../_data/league_table_sync.json");
+test("men's table renders saved order, values, verification date and highlight", () => {
+  const modulePath = require.resolve("../_data/league_table.json");
+  const computedPath = require.resolve("../_data/leagueTableComputed.js");
   const previous = require(modulePath);
   const snapshot = { season: config.season, competition: config.competition, sourceUrl: config.sourceUrl,
-    syncedAt: "2026-12-12T12:34:00.000Z", teams: parseStandings(html, config) };
+    verifiedAt: "2026-12-12", teams: parseStandings(html, config) };
   require.cache[modulePath].exports = snapshot;
+  delete require.cache[computedPath];
   try {
-    const standings = require("../_data/leagueTableComputed.js")();
+    const standings = require(computedPath)();
     assert.deepEqual(standings.teams, snapshot.teams);
     const source = fs.readFileSync(path.join(__dirname, "..", "muzi", "index.njk"), "utf8");
     const section = source.match(/{% if leagueTableComputed\.teams \| length > 0 %}[\s\S]*?{% endif %}\s*{% set menMatches/)[0]
       .replace(/{% set menMatches$/, "");
     const env = nunjucks.configure(path.join(__dirname, "..", "_includes"), { autoescape: true });
-    env.addFilter("czDateTime", () => "12. 12. 2026 13:34");
+    env.addFilter("czDate", () => "12. 12. 2026");
     const rendered = env.renderString(section, { leagueTableComputed: standings });
     assert.match(rendered, /TJ Sokol Postoupky[\s\S]*3:5[\s\S]*<strong>7<\/strong>[\s\S]*Jiný tým/);
-    assert.match(rendered, /12\. 12\. 2026 13:34/);
+    assert.match(rendered, /class="league-table__highlight"/);
+    assert.match(rendered, /Data ověřena:[\s\S]*12\. 12\. 2026/);
     assert.ok(rendered.includes(config.sourceUrl));
   } finally {
     require.cache[modulePath].exports = previous;
+    delete require.cache[computedPath];
   }
 });
 
-test("standings status shows paused updates for manual and previously synchronized data", () => {
+test("standings status hides an unknown verification date", () => {
   const env = nunjucks.configure(path.join(__dirname, "..", "_includes"), { autoescape: true });
-  env.addFilter("czDateTime", () => "12. 12. 2026 13:34");
-  for (const syncedAt of [null, "2026-12-12T12:34:00.000Z"]) {
+  env.addFilter("czDate", () => "12. 12. 2026");
+  for (const verifiedAt of ["", "2026-12-12"]) {
     const rendered = env.render("partials/league-sync-status.njk", {
-      leagueTableComputed: { syncedAt, sourceUrl: config.sourceUrl }
+      leagueTableComputed: { verifiedAt, sourceUrl: config.sourceUrl }
     });
     assert.match(rendered, /Automatická aktualizace je nyní vypnutá/);
-    assert.match(rendered, syncedAt ? /12\. 12\. 2026 13:34/ : /Ručně spravovaná data/);
+    if (verifiedAt) assert.match(rendered, /Data ověřena:[\s\S]*12\. 12\. 2026/);
+    else assert.doesNotMatch(rendered, /Data ověřena|<time/);
     assert.ok(rendered.includes(config.sourceUrl));
   }
 });

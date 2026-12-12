@@ -314,19 +314,24 @@ collections:
         fields:
           - { label: "Sezóna", name: "season", widget: "string", default: "2026/2027" }
           - { label: "Soutěž", name: "competition", widget: "string", default: "ZKP" }
+          - { label: "Odkaz na oficiální tabulku", name: "sourceUrl", widget: "string" }
+          - { label: "Datum ověření", name: "verifiedAt", widget: "string", required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "Použijte formát RRRR-MM-DD."], hint: "Vyplňte pouze po ověření celé tabulky; jinak smažte." }
           - label: "Týmy"
             name: "teams"
             widget: "list"
             collapsed: true
-            hint: "Ručně spravovaná tabulka. Zápasy a body se počítají z výsledků; pořadí při shodě bodů nemusí odpovídat oficiální tabulce. Po úspěšné synchronizaci má přednost stažená tabulka."
-            summary: "{{fields.name}} — {{fields.wins}} výher, {{fields.draws}} remíz, {{fields.losses}} proher"
+            hint: "Řádky přetáhněte do správného pořadí. Všechny údaje včetně pořadí, zápasů a bodů vyplňujte podle oficiální tabulky."
+            summary: "{{fields.pos}}. {{fields.name}} — {{fields.points}} bodů"
             fields:
+              - { label: "Pořadí", name: "pos", widget: "number", value_type: "int", min: 1 }
               - { label: "Název týmu", name: "name", widget: "string" }
+              - { label: "Zápasy", name: "played", widget: "number", value_type: "int", min: 0, default: 0 }
               - { label: "Výhry", name: "wins", widget: "number", value_type: "int", min: 0, default: 0 }
               - { label: "Remízy", name: "draws", widget: "number", value_type: "int", min: 0, default: 0 }
               - { label: "Prohry", name: "losses", widget: "number", value_type: "int", min: 0, default: 0 }
               - { label: "Vstřelené góly", name: "goalsFor", widget: "number", value_type: "int", min: 0, default: 0 }
               - { label: "Obdržené góly", name: "goalsAgainst", widget: "number", value_type: "int", min: 0, default: 0 }
+              - { label: "Body", name: "points", widget: "number", value_type: "int", min: 0, default: 0 }
 
   # ────────────────────────────────────────────────
   # TÝM

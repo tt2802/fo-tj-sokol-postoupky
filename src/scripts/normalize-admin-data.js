@@ -76,6 +76,8 @@ const targets = [
       return {
         season: clean.season || "",
         competition: clean.competition || "",
+        sourceUrl: clean.sourceUrl || "",
+        verifiedAt: clean.verifiedAt || "",
         teams: Array.isArray(clean.teams) ? clean.teams : []
       };
     }

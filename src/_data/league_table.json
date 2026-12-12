@@ -1,116 +1,118 @@
 {
   "season": "2026/2027",
   "competition": "9.liga skupina C",
+  "sourceUrl": "https://www.fotbal.cz/souteze/turnaje/hlavni/a3d7e97f-24f1-40c5-88ab-0dc74e8d023e",
+  "verifiedAt": "",
   "teams": [
     {
-      "goalsAgainst": 15,
-      "points": 0,
-      "goalsFor": 41,
+      "pos": 1,
       "name": "TJ Troubky-Zdislavice z.s.",
+      "played": 10,
+      "wins": 8,
       "draws": 0,
       "losses": 2,
-      "played": 0,
-      "pos": 7,
-      "wins": 8
+      "goalsFor": 41,
+      "goalsAgainst": 15,
+      "points": 24
     },
     {
-      "goalsAgainst": 19,
-      "points": 0,
-      "goalsFor": 35,
-      "name": "TJ Sokol Dřínov, spolek",
-      "draws": 1,
-      "losses": 3,
-      "played": 0,
-      "pos": 8,
-      "wins": 6
-    },
-    {
-      "goalsAgainst": 24,
-      "points": 0,
-      "goalsFor": 20,
-      "name": "Tělocvičná jednota Sokol Litenčice",
-      "draws": 2,
-      "losses": 4,
-      "played": 1,
-      "pos": 5,
-      "wins": 4
-    },
-    {
-      "goalsAgainst": 29,
-      "points": 0,
-      "goalsFor": 18,
-      "name": "TJ Sokol Zlobice z.s.",
-      "draws": 0,
-      "losses": 9,
-      "played": 0,
-      "pos": 10,
-      "wins": 2
-    },
-    {
-      "goalsAgainst": 17,
-      "points": 3,
-      "goalsFor": 32,
-      "name": "FC Koryčany \"B\" z.s.",
-      "draws": 2,
-      "losses": 3,
-      "played": 1,
       "pos": 2,
-      "wins": 6
-    },
-    {
-      "goalsAgainst": 12,
-      "points": 3,
-      "goalsFor": 32,
       "name": "Tělovýchovná jednota Lutopecny-Měrůtky, z.s.",
+      "played": 10,
+      "wins": 7,
       "draws": 2,
       "losses": 1,
-      "played": 1,
-      "pos": 1,
-      "wins": 7
+      "goalsFor": 32,
+      "goalsAgainst": 12,
+      "points": 23
     },
     {
-      "goalsAgainst": 24,
-      "points": 1,
-      "goalsFor": 19,
-      "name": "SK Haná Záříčí z.s.",
+      "pos": 3,
+      "name": "FC Koryčany \"B\" z.s.",
+      "played": 11,
+      "wins": 6,
       "draws": 2,
-      "losses": 4,
-      "played": 1,
+      "losses": 3,
+      "goalsFor": 32,
+      "goalsAgainst": 17,
+      "points": 20
+    },
+    {
       "pos": 4,
-      "wins": 4
+      "name": "TJ Sokol Dřínov, spolek",
+      "played": 10,
+      "wins": 6,
+      "draws": 1,
+      "losses": 3,
+      "goalsFor": 35,
+      "goalsAgainst": 19,
+      "points": 19
     },
     {
-      "goalsAgainst": 47,
-      "points": 0,
-      "goalsFor": 16,
-      "name": "TJ Slavoj Šelešovice, z.s.",
-      "draws": 2,
-      "losses": 6,
-      "played": 1,
-      "pos": 6,
-      "wins": 2
-    },
-    {
-      "goalsAgainst": 29,
-      "points": 0,
-      "goalsFor": 34,
+      "pos": 5,
       "name": "TJ Bivoj Bařice, z.s.",
+      "played": 10,
+      "wins": 5,
       "draws": 0,
       "losses": 5,
-      "played": 0,
-      "pos": 9,
-      "wins": 5
+      "goalsFor": 34,
+      "goalsAgainst": 29,
+      "points": 15
     },
     {
-      "goalsAgainst": 42,
-      "points": 1,
-      "goalsFor": 11,
+      "pos": 6,
+      "name": "Tělocvičná jednota Sokol Litenčice",
+      "played": 10,
+      "wins": 4,
+      "draws": 2,
+      "losses": 4,
+      "goalsFor": 20,
+      "goalsAgainst": 24,
+      "points": 14
+    },
+    {
+      "pos": 7,
+      "name": "SK Haná Záříčí z.s.",
+      "played": 10,
+      "wins": 4,
+      "draws": 2,
+      "losses": 4,
+      "goalsFor": 19,
+      "goalsAgainst": 24,
+      "points": 14
+    },
+    {
+      "pos": 8,
+      "name": "TJ Slavoj Šelešovice, z.s.",
+      "played": 10,
+      "wins": 2,
+      "draws": 2,
+      "losses": 6,
+      "goalsFor": 16,
+      "goalsAgainst": 47,
+      "points": 8
+    },
+    {
+      "pos": 9,
+      "name": "TJ Sokol Zlobice z.s.",
+      "played": 11,
+      "wins": 2,
+      "draws": 0,
+      "losses": 9,
+      "goalsFor": 18,
+      "goalsAgainst": 29,
+      "points": 6
+    },
+    {
+      "pos": 10,
       "name": "Tělocvičná jednota Sokol Postoupky",
+      "played": 10,
+      "wins": 0,
       "draws": 2,
       "losses": 8,
-      "played": 1,
-      "pos": 3,
-      "wins": 0
+      "goalsFor": 11,
+      "goalsAgainst": 42,
+      "points": 2
     }
   ]
 }

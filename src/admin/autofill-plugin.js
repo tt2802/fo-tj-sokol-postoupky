@@ -282,6 +282,8 @@
       return {
         season: cleanTable.season || "",
         competition: cleanTable.competition || "",
+        sourceUrl: cleanTable.sourceUrl || "",
+        verifiedAt: cleanTable.verifiedAt || "",
         teams: Array.isArray(cleanTable.teams) ? cleanTable.teams : []
       };
     }
@@ -1491,10 +1493,14 @@
           if (p.indexOf("league_table.json") >= 0) {
             var season = entry.getIn(["data", "season"]) || entry.getIn(["data", "data", "season"]);
             var competition = entry.getIn(["data", "competition"]) || entry.getIn(["data", "data", "competition"]);
+            var sourceUrl = entry.getIn(["data", "sourceUrl"]) || entry.getIn(["data", "data", "sourceUrl"]);
+            var verifiedAt = entry.getIn(["data", "verifiedAt"]) || entry.getIn(["data", "data", "verifiedAt"]);
             var teams = entry.getIn(["data", "teams"]) || entry.getIn(["data", "data", "teams"]);
             return setCleanData(entry, {
               season: season || "",
               competition: competition || "",
+              sourceUrl: sourceUrl || "",
+              verifiedAt: verifiedAt || "",
               teams: teams && teams.toJS ? teams.toJS() : (teams || [])
             });
           }
