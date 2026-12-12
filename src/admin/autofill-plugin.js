@@ -8,6 +8,7 @@
  */
 (function () {
   var LOG = "[CMS AutoFill]";
+  var leagueSourceUrl = document.currentScript?.dataset.leagueSource;
   var VERSION_KEY = "cmsDataVersion";
   var VERSION_EVENT = "cms-data-version-updated";
   var BROADCAST_NAME = "cms-data-sync";
@@ -256,6 +257,87 @@
     return firstCandidate || {};
   }
 
+  function parseLeagueTableImport(input) {
+    var header = /^(?:#|pořadí)\s+(?:klub|tým)\s+z\s+v\s+r\s+p\s+skóre\s+b$/i;
+    var row = /^(\d+)\.?\s+(.+?)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*:\s*(\d+)\s+(-?\d+)$/;
+    var lines = input.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    if (header.test(lines[0] || "")) lines.shift();
+    var names = new Set();
+    var teams = lines.map(function (line, index) {
+      var match = line.match(row);
+      if (!match) throw new Error("Řádek " + (index + 1) + " nemá očekávané sloupce.");
+      var name = match[2].replace(/\s+/g, " ").trim();
+      var key = name.toLocaleLowerCase("cs");
+      var pos = Number(match[1]);
+      var stats = match.slice(3).map(Number);
+      var played = stats[0], wins = stats[1], draws = stats[2], losses = stats[3];
+      if (!name || names.has(key) || pos !== index + 1 ||
+          !stats.every(Number.isSafeInteger) || played !== wins + draws + losses) {
+        throw new Error("Zkontrolujte pořadí, tým a počty zápasů v řádku " + (index + 1) + ".");
+      }
+      names.add(key);
+      return {
+        pos: pos, name: name, played: played, wins: wins, draws: draws, losses: losses,
+        goalsFor: stats[4], goalsAgainst: stats[5], points: stats[6]
+      };
+    });
+    if (teams.length < 2 || !teams.some(function (team) { return /\bpostoupky\b/i.test(team.name); })) {
+      throw new Error("Vložte celou tabulku soutěže, ve které hrají Postoupky.");
+    }
+    return teams;
+  }
+
+  function normalizeLeagueTable(data) {
+    var table = extractObjectPayload(data, ["season", "competition", "teams"]);
+    var teams = Array.isArray(table.teams) ? table.teams : [];
+    var verifiedAt = table.verifiedAt || "";
+    if (table.leagueImport && table.leagueImport.trim()) {
+      var imported = parseLeagueTableImport(table.leagueImport);
+      if (teams.length && imported.length !== teams.length) {
+        throw new Error("Vložená tabulka má " + imported.length + " týmů. Očekáváno: " + teams.length + ".");
+      }
+      teams = imported;
+      verifiedAt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+    }
+    return {
+      season: table.season || "", competition: table.competition || "",
+      sourceUrl: table.sourceUrl || "", verifiedAt: verifiedAt, teams: teams
+    };
+  }
+
+  var LeagueTableImportControl = createClass({
+    render: function () {
+      var value = this.props.value || "";
+      var teams = [];
+      var error = "";
+      if (value.trim()) {
+        try {
+          teams = parseLeagueTableImport(value);
+        } catch (e) {
+          error = e.message;
+        }
+      }
+      return h("div", {},
+        h("a", {
+          href: leagueSourceUrl || "../muzi/", target: "_blank", rel: "noopener noreferrer"
+        }, leagueSourceUrl ? "Otevřít oficiální tabulku na Fotbal.cz" : "Otevřít stránku mužů"),
+        h("textarea", {
+          id: this.props.forID, className: this.props.classNameWrapper, rows: 5, value: value,
+          placeholder: "Sem vložte zkopírovanou tabulku (Ctrl+V)",
+          onChange: function (event) { this.props.onChange(event.target.value); }.bind(this)
+        }),
+        error ? h("p", { role: "alert", style: { color: "#b91c1c" } }, error) : null,
+        teams.length ? h("div", { "aria-live": "polite" },
+          h("p", {}, "Náhled: " + teams.length + " týmů. Publikováním nahradíte dosavadní pořadí."),
+          h("ol", {}, teams.map(function (team) {
+            return h("li", { key: team.pos }, team.name + " · " + team.played + " zápasů · " +
+              team.goalsFor + ":" + team.goalsAgainst + " · " + team.points + " bodů");
+          }))
+        ) : null
+      );
+    }
+  });
+
   function normalizePlainDataByPath(pathValue, plainData) {
     var p = String(pathValue || "");
     var data = plainData || {};
@@ -278,14 +360,7 @@
     }
 
     if (p.indexOf("league_table.json") >= 0) {
-      var cleanTable = extractObjectPayload(data, ["season", "competition", "teams"]);
-      return {
-        season: cleanTable.season || "",
-        competition: cleanTable.competition || "",
-        sourceUrl: cleanTable.sourceUrl || "",
-        verifiedAt: cleanTable.verifiedAt || "",
-        teams: Array.isArray(cleanTable.teams) ? cleanTable.teams : []
-      };
+      return normalizeLeagueTable(data);
     }
 
     if (
@@ -311,7 +386,7 @@
   function resolveEntryPath(entry, arg, plainData) {
     var direct = "";
     try {
-      direct = String((entry && entry.get && entry.get("path")) || "");
+      direct = String((entry && (entry.get ? entry.get("path") : entry.path)) || "");
     } catch (_) {}
     if (direct) return direct;
 
@@ -1491,18 +1566,7 @@
           }
 
           if (p.indexOf("league_table.json") >= 0) {
-            var season = entry.getIn(["data", "season"]) || entry.getIn(["data", "data", "season"]);
-            var competition = entry.getIn(["data", "competition"]) || entry.getIn(["data", "data", "competition"]);
-            var sourceUrl = entry.getIn(["data", "sourceUrl"]) || entry.getIn(["data", "data", "sourceUrl"]);
-            var verifiedAt = entry.getIn(["data", "verifiedAt"]) || entry.getIn(["data", "data", "verifiedAt"]);
-            var teams = entry.getIn(["data", "teams"]) || entry.getIn(["data", "data", "teams"]);
-            return setCleanData(entry, {
-              season: season || "",
-              competition: competition || "",
-              sourceUrl: sourceUrl || "",
-              verifiedAt: verifiedAt || "",
-              teams: teams && teams.toJS ? teams.toJS() : (teams || [])
-            });
+            return setCleanData(entry, normalizeLeagueTable(plainData));
           }
 
           if (p.indexOf("site.json") >= 0 || p.indexOf("nabor_content.json") >= 0) {
@@ -1772,6 +1836,7 @@
     window.CMS.registerWidget("match-selector", MatchSelectorControl);
     window.CMS.registerWidget("player-select", PlayerSelectControl);
     window.CMS.registerWidget("lineup-picker", LineupPickerControl);
+    window.CMS.registerWidget("league-table-import", LeagueTableImportControl);
     log('Widgets "match-selector" + "player-select" + "lineup-picker" registered');
 
     // Now initialize CMS (we set CMS_MANUAL_INIT=true in index.njk)

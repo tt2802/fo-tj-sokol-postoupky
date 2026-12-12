@@ -82,6 +82,37 @@ test("admin preserves standings metadata and explicitly entered values", async (
   assert.deepEqual(preSave({ entry: entry("src/_data/league_table.json", table) }).toJS(), table);
 });
 
+test("admin imports a complete copied standings table and discards the input on save", async () => {
+  const { preSave } = await setup();
+  const pathname = "src/_data/league_table.json";
+  const table = {
+    season: "2026/2027", competition: "9. liga", sourceUrl: "https://www.fotbal.cz/tabulka",
+    teams: [{ name: "Postoupky" }, { name: "Koryčany" }, { name: "Bařice" }],
+    leagueImport: [
+      "#\tKLUB\tZ\tV\tR\tP\tSKÓRE\tB",
+      '1.\tKoryčany "B"\t2\t1\t1\t0\t3:2\t4',
+      "2. Postoupky 2 0 2 0 3 : 3 2",
+      "3. Bařice 2 0 1 1 1:2 -1"
+    ].join("\r\n")
+  };
+  const expectedDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+  for (const draft of [entry(pathname, table), { path: pathname, data: table }]) {
+    const saved = preSave({ entry: draft }).toJS();
+    assert.equal(saved.sourceUrl, table.sourceUrl);
+    assert.equal(saved.verifiedAt, expectedDate);
+    assert.equal(saved.leagueImport, undefined);
+    assert.deepEqual(saved.teams, [
+      { pos: 1, name: 'Koryčany "B"', played: 2, wins: 1, draws: 1, losses: 0, goalsFor: 3, goalsAgainst: 2, points: 4 },
+      { pos: 2, name: "Postoupky", played: 2, wins: 0, draws: 2, losses: 0, goalsFor: 3, goalsAgainst: 3, points: 2 },
+      { pos: 3, name: "Bařice", played: 2, wins: 0, draws: 1, losses: 1, goalsFor: 1, goalsAgainst: 2, points: -1 }
+    ]);
+  }
+  table.leagueImport = table.leagueImport.split("\r\n").slice(0, 3).join("\r\n");
+  assert.throws(() => preSave({ entry: entry(pathname, table) }), /Očekáváno: 3/);
+  table.leagueImport = "Neplatná data";
+  assert.throws(() => preSave({ entry: entry(pathname, table) }), /nemá očekávané sloupce/);
+});
+
 test("admin blocks unsafe saves when dependencies are missing or deletion is cancelled", async () => {
   const { preSave, context } = await setup();
   assert.throws(() => preSave({ entry: entry("src/_data/calendar_events.json", { items: [] }) }), /Uložení zrušeno/);

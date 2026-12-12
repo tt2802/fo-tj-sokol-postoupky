@@ -316,6 +316,11 @@ collections:
           - { label: "Soutěž", name: "competition", widget: "string", default: "ZKP" }
           - { label: "Odkaz na oficiální tabulku", name: "sourceUrl", widget: "string" }
           - { label: "Datum ověření", name: "verifiedAt", widget: "string", required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "Použijte formát RRRR-MM-DD."], hint: "Vyplňte pouze po ověření celé tabulky; jinak smažte." }
+          - label: "Vložit tabulku z Fotbal.cz"
+            name: "leagueImport"
+            widget: "league-table-import"
+            required: false
+            hint: "Na Fotbal.cz zkopírujte tabulku soutěže a vložte ji sem. Zkontrolujte náhled a klikněte na Publikovat. Pro ruční úpravy nechte pole prázdné."
           - label: "Týmy"
             name: "teams"
             widget: "list"
