@@ -169,6 +169,21 @@ adresy i po odstranění diakritiky, jinak sestavení webu upozorní na duplicit
 
 ## 📸 Galerie – Alba fotek
 
+V nabídce **Média** můžeš založit složku, vybrat ji a nahrát více fotek nebo
+celou složku z počítače. Označené fotky přesuneš výběrem cílové složky a
+tlačítkem **Přesunout označené**. Složky jsou pouze uspořádáním v administraci:
+adresy existujících fotek se nemění. Stejný správce se otevírá při výběru fotky
+do článku i alba. Fotky nahrané ve správci médií se uloží okamžitě a mohou být
+veřejně dostupné ještě před zveřejněním článku. Smazání souboru může rozbít
+odkazy na webu. Výběr složky z počítače vyžaduje Chrome nebo Edge.
+Nová fotka se v náhledu článku může objevit až po dokončení nasazení webu.
+Pokud správce hlásí, že seznam složek na GitHubu ještě chybí, založí se při
+první změně. Samotné fotky tím nejsou dotčeny.
+Tlačítko **Vybrat vše zobrazené** vybere obrázky odpovídající složce a hledání;
+počet označených zahrnuje i ty, které aktuální filtr skrývá. Přejmenování mění
+pouze název ve správci, nikoli název souboru ani jeho adresu. Prázdný název
+vrátí zobrazení původního názvu souboru.
+
 1. Jdi na: **Data** → **Galerie**
 2. Klikni **Přidat album**
 3. Vyplň:
@@ -177,7 +192,12 @@ adresy i po odstranění diakritiky, jinak sestavení webu upozorní na duplicit
    - **Adresa alba** – u nového alba může zůstat prázdná; při uložení se vytvoří podle názvu. U zveřejněného alba ji neměň.
    - **Úvodní fotka** – hlavní fotka alba
    - **Rychlé přidání více fotek** – v knihovně vyber fotografie a potvrď výběr; jednotlivé fotky lze také přidávat do seznamu **Fotky**
+   - **Vybrat složku fotek** – na počítači v Chrome nebo Edge vyber celou složku. Fotky z ní i z podsložek se připraví do alba; ostatní soubory se přeskočí. Složky se na webu nevytvoří. Vyčkej na dokončení a pak album ulož.
 4. Ulož koncept a po kontrole jej zveřejni.
+
+Fotky připravené tlačítkem **Vybrat složku fotek** v editoru alba patří
+ke konceptu a ve správci **Média** se objeví až po zveřejnění alba. Pokud je
+potřebuješ používat hned i jinde, nahraj je nejprve přes **Média**.
 
 Používej JPG, PNG nebo WebP. Soubory HEIC/HEIF z iPhonu nejprve převeď na
 JPG. Velké fotografie před nahráním zmenši; web originály při nahrání nezmenšuje.

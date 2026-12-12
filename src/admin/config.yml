@@ -18,6 +18,9 @@ display_url: https://www.fotbalpostoupky.cz
 media_folder: "src/assets/img/uploads"
 public_folder: "/assets/img/uploads"
 
+media_library:
+  name: "sokol-folders"
+
 publish_mode: editorial_workflow
 
 commit_messages:
@@ -740,7 +743,7 @@ collections:
               - { label: "Úvodní fotka", name: "cover", widget: "image", required: false }
               - label: "Rychlé přidání více fotek"
                 name: "bulkSelect"
-                widget: "image"
+                widget: "gallery-folder"
                 required: false
                 choose_url: false
                 allow_multiple: true

@@ -38,7 +38,7 @@ jobs:
         run: npm install
 
       - name: Test standings, admin saves, news editor and theme
-        run: node --test src/scripts/test-league-sync.js src/scripts/test-admin-save.js src/scripts/test-news-editor.js src/scripts/test-theme.js
+        run: node --test src/scripts/test-league-sync.js src/scripts/test-admin-save.js src/scripts/test-news-editor.js src/scripts/test-gallery-folder.js src/scripts/test-media-folders.js src/scripts/test-theme.js
 
       - name: Synchronize official men's standings
         if: github.event_name == 'workflow_dispatch' && inputs.sync_standings
