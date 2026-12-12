@@ -1,0 +1,18 @@
+<article class="card">
+  <a class="card-link player-card__link" href="{{ p.url | url }}">
+    <div class="card__media" style="--media-aspect: 1 / 1; --media-radius: 4px 4px 0 0;">
+      {% if p.photo %}
+        {% image p.photo, "Fotografie: " ~ p.name, "(max-width: 280px) 100vw, 280px", "player-photo" %}
+      {% else %}
+        <div class="media-frame__placeholder media-frame__placeholder--compact">Bez fotky</div>
+      {% endif %}
+    </div>
+    <div class="card__body">
+      <h3 class="card__title">
+        {% if p.number %}<span class="player-card__number">#{{ p.number }}</span> {% endif %}{{ p.name }}
+      </h3>
+      {% if p.position %}<p class="muted">{{ p.position }}</p>{% endif %}
+      <span class="player-card__action">Profil hráče →</span>
+    </div>
+  </a>
+</article>

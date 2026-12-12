@@ -7,22 +7,43 @@ permalink: /partneri/
 <section class="section">
   <div class="container">
     <h1>Partneři</h1>
-    <p class="muted">Děkujeme našim sponzorům, kteří nás podporují.</p>
+    <p class="muted">Děkujeme všem, kteří podporují fotbal v Postoupkách.</p>
+  </div>
+</section>
 
+<section class="section partners-section">
+  <div class="container">
+    <div class="partners-heading">
+      <p class="partners-eyebrow">Společně pro klub</p>
+      <h2>Naši partneři</h2>
+      <p class="muted">Díky jejich podpoře můžeme rozvíjet náš klub i mladé fotbalisty.</p>
+    </div>
     {% set sponsorsList = sponsors.items | default([]) %}
 
     {% if sponsorsList | length == 0 %}
-      <p class="muted">Zatím nemáme žádné partnery. Aktualizuj <code>_data/sponsors.json</code>.</p>
+      <p class="muted">Zatím tu nejsou uvedeni žádní partneři.</p>
     {% else %}
-      <ul class="sponsorsList">
+      <ul class="partners-grid">
         {% for s in sponsorsList %}
-          <li>
+          <li class="partners-grid__item">
             {% if s.url %}
-              <a href="{{ s.url }}" target="_blank" rel="noopener">
-                {{ s.name | escape }}
+              <a class="card-link partner-card" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">
+            {% else %}
+              <div class="partner-card">
+            {% endif %}
+              <span class="partner-card__visual{% if s.logo %} partner-card__visual--logo{% endif %}" aria-hidden="true">
+                {% if s.logo %}
+                  <img src="{{ s.logo | url }}" alt="" loading="lazy">
+                {% else %}
+                  <span class="partner-card__initial">{{ s.name | trim | first | upper }}</span>
+                {% endif %}
+              </span>
+              <strong class="partner-card__name">{{ s.name | trim }}</strong>
+              {% if s.url %}<span class="partner-card__action">Otevřít odkaz <span aria-hidden="true">↗</span></span>{% endif %}
+            {% if s.url %}
               </a>
             {% else %}
-              {{ s.name | escape }}
+              </div>
             {% endif %}
           </li>
         {% endfor %}

@@ -15,7 +15,7 @@ eleventyComputed:
 
 <section class="section">
   <div class="container">
-    <p class="muted"><a href="{{ '/galerie/' | url }}">← Zpět do galerie</a></p>
+    <p><a class="card-link page-text-link" href="{{ '/galerie/' | url }}">← Zpět do galerie</a></p>
     <h1>{{ album.title }}</h1>
     <p class="muted">{{ album.date | czDate }}</p>
     {% if album.description %}

@@ -1,0 +1,19 @@
+{% macro matchUrl(match) -%}
+  {%- if match and match.team == "muzi" and match.slug -%}
+    {{- ('/muzi/zapasy/' ~ match.slug ~ '/') | url -}}
+  {%- elif match and match.team == "mladez" and match.category and match.slug -%}
+    {{- ('/mladez/' ~ match.category ~ '/zapasy/' ~ match.slug ~ '/') | url -}}
+  {%- elif match and match.team == "mladez" -%}
+    {{- '/mladez/' | url -}}
+  {%- else -%}
+    {{- '/muzi/zapasy/' | url -}}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro matchLinkLabel(match) -%}
+  {%- if match and match.slug and (match.team == "muzi" or (match.team == "mladez" and match.category)) -%}
+    Detail zápasu
+  {%- else -%}
+    Přejít na zápasy
+  {%- endif -%}
+{%- endmacro %}

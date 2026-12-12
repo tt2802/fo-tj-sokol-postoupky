@@ -32,6 +32,37 @@ Pokud změna není vidět:
 
 ---
 
+## ⚽ Tabulka mužů z Fotbal.cz
+
+GitHub Actions se jednou za hodinu pokusí stáhnout tabulku mimo prohlížeč.
+Po kontrole všech řádků uloží samostatný snímek, zaznamená čas synchronizace
+a nasadí web. Pokud stažení nebo kontrola selže, workflow skončí chybou a
+poslední zveřejněná data zůstanou beze změny. Chybu lze najít v záložce
+**Actions**. Před první úspěšnou synchronizací web zobrazuje ručně spravovanou
+tabulku a výslovně ji tak označuje.
+Pokus lze spustit také ručně ve workflow **Deploy to GitHub Pages** pomocí
+volby **sync_standings**. Ruční nasazení bez této volby synchronizaci nevyžaduje.
+
+Zdroj, sezonu, přesný název soutěže a očekávaný počet týmů lze změnit v
+administraci v **Nastavení → Zdroj tabulky mužů** nebo v
+`src/_data/leagueSyncConfig.json`. Počet 10 vychází ze současných ručních dat
+a před nasazením je nutné jej ověřit na Fotbal.cz. Konfiguraci je třeba při
+změně soutěže či sezony upravit společně. Dokud nové stažení neprojde,
+zůstává zobrazena poslední úspěšně stažená tabulka včetně její původní sezony.
+Úpravy ruční tabulky v administraci slouží jako záloha před první synchronizací;
+po jejím úspěchu má přednost poslední ověřený snímek.
+
+Přístup k Fotbal.cz i skutečná struktura tabulky z GitHub Actions zatím nejsou
+ověřené. Pokud server vrátí Cloudflare nebo jinou ochranu, synchronizace ji
+neobchází. Při změně struktury stránky může být nutné upravit čtení tabulky
+podle skutečné odpovědi a znovu je otestovat.
+
+Administrace při problému se zpracováním změny uložení zastaví; zkontrolujte
+chybové hlášení a případně obnovte stránku. Ukazatel **Stav** může uvádět
+„Stav nelze ověřit“, pokud nejsou dostupné informace z GitHubu nebo webu.
+
+---
+
 ## 📰 Novinky – Jak napsat článek
 
 1. V adminu klkni na: **Novinky**
@@ -68,6 +99,12 @@ Pokud změna není vidět:
 1. Jdi na: **Data** → **Hráči** → **Mládež – [KATEGORIE]**
 2. Postup je stejný jako u Mužů
 3. Je oddělená sekce pro každou věkovou kategorii
+
+Po zveřejnění změn se na hráče v soupisce dá kliknout a otevřít jeho profil.
+U mužů se statistiky počítají ze sestav a událostí zadaných u odehraných zápasů;
+u mládeže zatím statistiky nejsou dostupné. Adresa profilu vychází ze jména,
+takže po jeho změně se změní i odkaz. Jména v jedné soupisce musí mít odlišné
+adresy i po odstranění diakritiky, jinak sestavení webu upozorní na duplicitu.
 
 ---
 

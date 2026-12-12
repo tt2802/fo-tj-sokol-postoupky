@@ -1654,22 +1654,6 @@ body {
 .card-icon--yellow { background: #facc15; }
 .card-icon--red { background: #ef4444; }
 
-/* ===== SUBTLE FOOTBALL BACKGROUND ===== */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.30;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ccircle cx='40' cy='40' r='38' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3Cpolygon points='40,25 54.3,34.6 48.8,50.1 31.2,50.1 25.7,34.6' fill='%23000'/%3E%3Cpath d='M40,25L40,2 M54.3,34.6L75.5,26.6 M48.8,50.1L65,68.6 M31.2,50.1L15,68.6 M25.7,34.6L4.5,26.6' stroke='%23000' stroke-width='1.8' fill='none'/%3E%3Cpath d='M40,2L61.7,8.8 M40,2L18.3,8.8 M75.5,26.6L61.7,8.8 M75.5,26.6L76.9,49.3 M65,68.6L76.9,49.3 M65,68.6L40,78 M15,68.6L40,78 M15,68.6L3.1,49.3 M4.5,26.6L3.1,49.3 M4.5,26.6L18.3,8.8' stroke='%23000' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-  background-size: 110px 110px;
-}
-[data-theme="dark"] body::before {
-  opacity: 0.30;
-  filter: invert(1);
-}
-
 /* ===== DARK MODE OVERRIDES (only for elements that need special treatment) ===== */
 [data-theme="dark"] .chat-msg--own .chat-msg__body {
   background: #065f46;
@@ -1692,10 +1676,6 @@ body::before {
 }
 [data-theme="dark"] .stats-table__red {
   color: #f87171;
-}
-[data-theme="dark"] .container a,
-[data-theme="dark"] .section a {
-  color: #a78bfa;
 }
 [data-theme="dark"] .site-header a,
 [data-theme="dark"] footer a,
@@ -1738,19 +1718,8 @@ body::before {
 [data-theme="dark"] .muted {
   color: var(--text-muted);
 }
-[data-theme="dark"] p,
-[data-theme="dark"] li,
-[data-theme="dark"] td,
-[data-theme="dark"] th,
-[data-theme="dark"] span,
-[data-theme="dark"] label {
-  color: var(--text);
-}
 [data-theme="dark"] .stats-table thead th {
   color: #fff;
-}
-[data-theme="dark"] strong {
-  color: var(--text);
 }
 
 /* ===== CHAT ROOM ===== */

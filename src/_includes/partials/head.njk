@@ -8,7 +8,9 @@
 <title>{{ title }} | TJ Sokol Postoupky</title>
 {% include "partials/seo.njk" %}
 <link rel="stylesheet" href="{{ '/assets/css/styles.css' | url }}">
+<link rel="stylesheet" href="{{ '/assets/css/site-refresh.css' | url }}">
+{% if page.url == '/' %}<link rel="stylesheet" href="{{ '/assets/css/home.css' | url }}">{% endif %}
 <script>
-(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)})();
+(function(){var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t === "light" ? "light" : "dark")})();
 </script>
 

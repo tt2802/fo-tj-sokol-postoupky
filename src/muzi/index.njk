@@ -13,21 +13,8 @@ layout: layouts/page.njk
 
 <section class="section">
   <div class="container">
-    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
-      <a href="{{ '/muzi/zapasy/' | url }}" class="card" style="cursor: pointer; text-decoration: none; color: inherit;">
-        <div class="card__body" style="padding: 2rem; text-align: center;">
-          <h3 class="card__title">Zápasy</h3>
-          <p class="muted">Odehrané a nadcházející zápasy</p>
-        </div>
-      </a>
-
-      <a href="{{ '/muzi/tym/' | url }}" class="card" style="cursor: pointer; text-decoration: none; color: inherit;">
-        <div class="card__body" style="padding: 2rem; text-align: center;">
-          <h3 class="card__title">Náš tým</h3>
-          <p class="muted">Soupiska hráčů a realizační tým</p>
-        </div>
-      </a>
-    </div>
+    {% set rosterDescription = 'Soupiska hráčů a realizační tým' %}
+    {% include "partials/team-navigation.njk" %}
   </div>
 </section>
 
@@ -35,7 +22,8 @@ layout: layouts/page.njk
   <section class="section">
     <div class="container">
       <h2>Tabulka – {{ leagueTableComputed.competition }} {{ leagueTableComputed.season }}</h2>
-      <div class="stats-table-wrap">
+      <p class="table-scroll-hint">Pro zobrazení celé tabulky posuňte tabulku do strany.</p>
+      <div class="stats-table-wrap" role="region" aria-label="Tabulka soutěže" tabindex="0">
         <table class="stats-table league-table">
           <thead>
             <tr>
@@ -51,7 +39,7 @@ layout: layouts/page.njk
           </thead>
           <tbody>
             {% for team in leagueTableComputed.teams %}
-              <tr{% if team.name == "Postoupky" or team.name == "Sokol Postoupky" or team.name == "TJ Sokol Postoupky" %} class="league-table__highlight"{% endif %}>
+              <tr{% if 'Postoupky' in team.name %} class="league-table__highlight"{% endif %}>
                 <td>{{ team.pos }}</td>
                 <td>{{ team.name }}</td>
                 <td>{{ team.played }}</td>
@@ -65,6 +53,7 @@ layout: layouts/page.njk
           </tbody>
         </table>
       </div>
+      {% include "partials/league-sync-status.njk" %}
     </div>
   </section>
 {% endif %}

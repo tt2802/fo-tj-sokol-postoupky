@@ -1,4 +1,6 @@
 const rawTable = require("./league_table.json");
+const syncedTable = require("./league_table_sync.json");
+const syncConfig = require("./leagueSyncConfig.json");
 const { extractObjectPayload } = require("./adminPayload.js");
 
 function nonNegativeInteger(value) {
@@ -8,9 +10,19 @@ function nonNegativeInteger(value) {
 
 /**
  * Prepares standings for display. The CMS stores only match outcomes and
- * goals; matches played, points, and the position are always derived here.
+ * goals; matches played, points, and position are derived for manual data.
+ * An official snapshot is displayed exactly in its validated source order.
  */
 module.exports = function () {
+  if (syncedTable.syncedAt && Array.isArray(syncedTable.teams) && syncedTable.teams.length) {
+    return {
+      season: syncedTable.season,
+      competition: syncedTable.competition,
+      sourceUrl: syncedTable.sourceUrl,
+      syncedAt: syncedTable.syncedAt,
+      teams: syncedTable.teams
+    };
+  }
   const table = extractObjectPayload(rawTable, ["season", "competition", "teams"]);
   const sourceTeams = Array.isArray(table.teams) ? table.teams : [];
 
@@ -55,6 +67,8 @@ module.exports = function () {
   return {
     season: String(table.season || ""),
     competition: String(table.competition || ""),
+    sourceUrl: syncConfig.sourceUrl,
+    syncedAt: null,
     teams
   };
 };

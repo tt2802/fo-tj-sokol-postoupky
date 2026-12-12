@@ -1,10 +1,14 @@
-<footer>
-  <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;padding:1.5rem 1rem;">
-    <p style="margin:0;">© 2026 TJ Sokol Postoupky</p>
-    <nav style="display:flex;gap:1.25rem;font-size:0.85rem;">
-      <a href="{{ '/kontakty/' | url }}" style="color:rgba(255,255,255,0.8);text-decoration:none;">Kontakty</a>
-      <a href="{{ '/gdpr-cookies/' | url }}" style="color:rgba(255,255,255,0.8);text-decoration:none;">GDPR</a>
-      <a href="{{ site.facebookUrl }}" target="_blank" rel="noopener noreferrer" style="color:rgba(255,255,255,0.8);text-decoration:none;">Facebook</a>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <strong>TJ Sokol Postoupky</strong>
+      <p>© 2026 Fotbalový klub Postoupky</p>
+    </div>
+    <nav aria-label="Odkazy v patičce">
+      <a href="{{ '/eshop/' | url }}">E-shop</a>
+      <a href="{{ '/kontakty/' | url }}">Kontakty</a>
+      <a href="{{ '/gdpr-cookies/' | url }}">GDPR</a>
+      <a href="{{ site.facebookUrl }}" target="_blank" rel="noopener noreferrer">Facebook</a>
     </nav>
   </div>
 </footer>

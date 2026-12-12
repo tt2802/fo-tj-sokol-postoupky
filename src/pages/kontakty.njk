@@ -4,6 +4,8 @@ permalink: /kontakty/
 layout: layouts/page.njk
 ---
 
+{% from "partials/contact-link.njk" import contactLink %}
+
 <section class="section">
   <div class="container">
     <h1>Kontakty</h1>
@@ -15,8 +17,8 @@ layout: layouts/page.njk
   <div class="container">
     {% set contactData = contacts %}
 
-    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
-      <div>
+    <div class="contacts-overview">
+      <article class="contact-summary">
         <h2>Adresa klubu</h2>
         {% if contactData.address %}
           <p style="font-size: 1.1rem; line-height: 1.6;">
@@ -26,14 +28,14 @@ layout: layouts/page.njk
 
         {% if contactData.mapUrl %}
           <p>
-            <a href="{{ contactData.mapUrl }}" target="_blank" rel="noopener">
-              Otevřít v mapách
+            <a class="card-link page-text-link" href="{{ contactData.mapUrl }}" target="_blank" rel="noopener noreferrer">
+              Otevřít v mapách ↗
             </a>
           </p>
         {% endif %}
-      </div>
+      </article>
 
-      <div>
+      <article class="contact-summary">
         <h2>Tréninky</h2>
         {% set trainings = contactData.trainings | default([]) %}
         {% if trainings | length > 0 %}
@@ -49,7 +51,7 @@ layout: layouts/page.njk
         {% else %}
           <p class="muted">Žádné tréninky zatím nejsou naplánované.</p>
         {% endif %}
-      </div>
+      </article>
     </div>
   </div>
 </section>
@@ -70,16 +72,12 @@ layout: layouts/page.njk
               <h3 class="card__title">{{ person.name }}</h3>
               <p><strong>{{ person.role }}</strong></p>
 
-              <div style="margin-top: 1rem;">
+              <div class="contact-links">
                 {% if person.phone %}
-                  <p>
-                    <a href="tel:{{ person.phone }}">{{ person.phone }}</a>
-                  </p>
+                  {{ contactLink('phone', person.phone) }}
                 {% endif %}
                 {% if person.email %}
-                  <p>
-                    <a href="mailto:{{ person.email }}">{{ person.email }}</a>
-                  </p>
+                  {{ contactLink('email', person.email) }}
                 {% endif %}
               </div>
             </div>

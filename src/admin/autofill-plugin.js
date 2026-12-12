@@ -1442,6 +1442,9 @@
         var plainData = {};
         var immutableMode = false;
         try {
+          if (!window.Immutable || typeof window.Immutable.fromJS !== "function") {
+            throw new Error("Nepodařilo se načíst knihovnu potřebnou k bezpečnému uložení.");
+          }
           bumpDataVersion("preSave");
           sourceEntry = (arg && arg.entry) ? arg.entry : arg;
           immutableMode = isImmutableEntry(sourceEntry);
@@ -1719,10 +1722,7 @@
           return entry.setIn(["data", "items"], updated);
         } catch (e) {
           warn("preSave error:", e);
-          if (e && /^Uložení zrušeno/.test(String(e.message))) throw e;
-          if (isImmutableEntry(entry)) return undefined;
-          if (plainData && typeof plainData === "object") return toImmutableData(plainData);
-          return undefined;
+          throw e;
         }
         })(arg);
         if (isImmutableEntry(result) && result.has("data") && (result.has("path") || result.has("slug") || result.has("collection"))) {

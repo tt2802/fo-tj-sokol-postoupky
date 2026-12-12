@@ -40,14 +40,18 @@
   // ===== DARK MODE TOGGLE =====
   const themeBtn = document.getElementById("themeToggle");
   if (themeBtn) {
-    // Restore saved preference (default is light)
+    // Restore saved preference.
     const saved = localStorage.getItem("theme");
     if (saved) {
       document.documentElement.setAttribute("data-theme", saved);
     }
-    // Update icon — handled by CSS visibility of .theme-icon--moon / .theme-icon--sun
-    function updateIcon() {}
-    updateIcon();
+    function updateThemeLabel() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const label = isDark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim";
+      themeBtn.setAttribute("aria-label", label);
+      themeBtn.setAttribute("title", label);
+    }
+    updateThemeLabel();
 
     themeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -55,7 +59,7 @@
       const next = isDark ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("theme", next);
-      updateIcon();
+      updateThemeLabel();
     });
   }
 })();

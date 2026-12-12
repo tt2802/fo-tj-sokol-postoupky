@@ -109,8 +109,8 @@ permalink: /admin/index.html
           margin: 0 !important;
           border-radius: 0 !important;
           border: 0 !important;
-          border-bottom: 2px solid #2d4a2d !important;
-          background: #1a2e1a !important;
+          border-bottom: 1px solid #3c3250 !important;
+          background: #191522 !important;
           box-shadow: 0 2px 12px rgba(0,0,0,.35) !important;
           overflow-x: hidden !important;
           overflow-y: visible !important;
@@ -175,7 +175,7 @@ permalink: /admin/index.html
           min-height: 36px !important;
           padding: 6px 14px !important;
           border-radius: 6px !important;
-          color: #a3c4a3 !important;
+          color: #d3c7e8 !important;
           font-size: 12px !important;
           font-weight: 500 !important;
           letter-spacing: 0.02em !important;
@@ -193,17 +193,17 @@ permalink: /admin/index.html
 
         #nc-root aside a:hover,
         #nc-root [class*="SidebarContainer"] a:hover {
-          color: #d4edda !important;
+          color: #fff !important;
           background: rgba(255,255,255,.06) !important;
           border-color: rgba(255,255,255,.1) !important;
         }
 
         #nc-root aside a[aria-current="page"],
         #nc-root [class*="SidebarContainer"] a[aria-current="page"] {
-          color: #e8f5e9 !important;
+          color: #fff !important;
           font-weight: 700 !important;
-          background: #2d5a2d !important;
-          border-color: #4a8a4a !important;
+          background: #4c2b7c !important;
+          border-color: #7450a5 !important;
           border-left: 0 !important;
         }
 
@@ -306,7 +306,7 @@ permalink: /admin/index.html
         }
 
         /* Formuláře */
-        #nc-root input,
+        #nc-root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
         #nc-root select,
         #nc-root textarea,
         #nc-root [contenteditable="true"] {
@@ -321,6 +321,15 @@ permalink: /admin/index.html
         }
 
         #nc-root textarea { min-height: 120px !important; }
+
+        #nc-root input[type="checkbox"],
+        #nc-root input[type="radio"] {
+          width: 20px !important;
+          height: 20px !important;
+          min-height: 20px !important;
+          padding: 0 !important;
+          flex-shrink: 0;
+        }
 
         /* Labels a field wrappers */
         #nc-root label,
@@ -561,12 +570,104 @@ permalink: /admin/index.html
         }
       }
 
+      body {
+        margin: 0;
+        background: #f5f4f8;
+        color: #201d29;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      #nc-root [class*="StyledAuthenticationPage"] {
+        background: linear-gradient(135deg, #f8f6fc, #eae3f5);
+        padding: 2rem 1rem;
+      }
+
+      #nc-root [class*="StyledAuthenticationPage"]::before {
+        content: "TJ Sokol Postoupky · Administrace";
+        color: #4c1d95;
+        font-size: clamp(1.1rem, 3vw, 1.5rem);
+        font-weight: 800;
+        letter-spacing: -.025em;
+        text-align: center;
+        margin-bottom: 1.5rem;
+      }
+
+      #nc-root [class*="DecapLogoIcon"] {
+        display: block;
+        width: 96px;
+        height: 96px;
+        margin: 0 auto 1.5rem;
+        background: url("../assets/img/logo.png") center / contain no-repeat;
+      }
+
+      #nc-root [class*="DecapLogoIcon"] svg {
+        display: none;
+      }
+
+      #nc-root button {
+        border-radius: 9px;
+      }
+
+      #nc-root [class*="ListCardLink"] {
+        border: 1px solid #dedbe5;
+        border-radius: 12px;
+        background: #fff;
+        transition: border-color .2s ease, box-shadow .2s ease;
+      }
+
+      #nc-root [class*="ListCardLink"]:hover {
+        border-color: #a981e4;
+        box-shadow: 0 6px 18px rgba(58, 33, 95, .08);
+      }
+
+      #nc-root [class*="ListItem-listControlItem"] {
+        border: 1px solid #dedbe5;
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      #nc-root [class*="FieldLabel"] {
+        color: #40384b;
+        letter-spacing: .02em;
+      }
+
+      #nc-root button[class*="LoginButton"] {
+        border: 0;
+        background: #5e23b9;
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(76, 29, 149, .2);
+      }
+
+      #nc-root button[class*="LoginButton"]:hover {
+        background: #4c1d95;
+      }
+
+      #nc-root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+      #nc-root textarea:focus,
+      #nc-root select:focus,
+      #nc-root button:focus-visible,
+      #nc-root a:focus-visible {
+        outline: 3px solid #aa83ed;
+        outline-offset: 2px;
+      }
+
     </style>
   </head>
   <body>
+    <noscript>Administrace pro své fungování potřebuje zapnutý JavaScript.</noscript>
     <script>window.CMS_MANUAL_INIT = true;</script>
-    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-    <script src="./autofill-plugin.js?v=20261011b"></script>
+    <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
+    <script src="./vendor/immutable.min.js"></script>
+    <script>
+      if (!window.CMS || !window.Immutable) {
+        var adminError = document.createElement("p");
+        adminError.setAttribute("role", "alert");
+        adminError.style.cssText = "margin:2rem;padding:1rem;border:1px solid #b91c1c;border-radius:8px;background:#fff1f2;color:#991b1b;font-family:system-ui,sans-serif;";
+        adminError.textContent = "Administraci se nepodařilo načíst. Zkontrolujte připojení a obnovte stránku.";
+        document.body.appendChild(adminError);
+      }
+    </script>
+    <script src="./autofill-plugin.js?v=20261212"></script>
 
     <script>
     (function () {
@@ -614,8 +715,8 @@ permalink: /admin/index.html
           toggle.style.bottom = bottom + "px";
           toggle.style.fontSize = compact ? "11px" : "13px";
           toggle.style.padding = compact ? "7px 10px" : "8px 16px";
-          toggle.style.left = compact ? "auto" : (side === "left" ? edge + "px" : "auto");
-          toggle.style.right = compact ? (side === "right" ? edge + "px" : "10px") : (side === "right" ? edge + "px" : "auto");
+          toggle.style.left = side === "left" ? edge + "px" : "auto";
+          toggle.style.right = side === "right" ? edge + "px" : "auto";
         }
 
         if (panel) {
@@ -643,7 +744,7 @@ permalink: /admin/index.html
           var p = document.getElementById(PANEL_ID);
           var statusPanel = document.getElementById("status-panel");
           if (p) {
-            panelOpen = !panelOpen;
+            panelOpen = p.style.display === "none";
             p.style.display = panelOpen ? "block" : "none";
             if (panelOpen && statusPanel) {
               statusPanel.style.display = "none";
@@ -734,8 +835,8 @@ permalink: /admin/index.html
           toggle.style.bottom = bottom + "px";
           toggle.style.fontSize = compact ? "11px" : "13px";
           toggle.style.padding = compact ? "7px 10px" : "8px 16px";
-          toggle.style.left = compact ? "auto" : (side === "left" ? edge + "px" : "auto");
-          toggle.style.right = compact ? (side === "right" ? edge + "px" : "10px") : (side === "right" ? edge + "px" : "auto");
+          toggle.style.left = side === "left" ? edge + "px" : "auto";
+          toggle.style.right = side === "right" ? edge + "px" : "auto";
         }
 
         if (panel) {
@@ -786,7 +887,7 @@ permalink: /admin/index.html
           var p = document.getElementById(STATUS_ID);
           var recentChangesPanel = document.getElementById("recent-changes-panel");
           if (p) {
-            panelOpen = !panelOpen;
+            panelOpen = p.style.display === "none";
             p.style.display = panelOpen ? "block" : "none";
             if (panelOpen && recentChangesPanel) {
               recentChangesPanel.style.display = "none";
@@ -852,13 +953,16 @@ permalink: /admin/index.html
             }
           }).catch(function () {
             // Try actions workflow runs as fallback
-            return fetch(GH_API + "/actions/runs?per_page=1&status=completed")
-              .then(function (r) { return r.json(); })
+            return fetch(GH_API + "/actions/workflows/deploy.yml/runs?branch=main&per_page=1")
+              .then(function (r) {
+                if (!r.ok) throw new Error(String(r.status || "actions-api-error"));
+                return r.json();
+              })
               .then(function (data) {
                 if (data && data.workflow_runs && data.workflow_runs[0]) {
                   var run = data.workflow_runs[0];
                   results.deploy = {
-                    status: run.conclusion === "success" ? "built" : run.conclusion,
+                    status: run.status !== "completed" ? "building" : (run.conclusion === "success" ? "built" : run.conclusion),
                     created: run.created_at,
                     updated: run.updated_at,
                     commitSha: (run.head_sha || "").substring(0, 7)
@@ -868,9 +972,9 @@ permalink: /admin/index.html
           });
 
         // 3. Site ping
-        var p3 = fetch(SITE, { method: "HEAD", cache: "no-store", mode: "no-cors" })
-          .then(function () { results.siteOk = true; })
-          .catch(function () { results.siteOk = false; });
+        var p3 = fetch(SITE, { method: "HEAD", cache: "no-store", mode: "cors" })
+          .then(function (response) { results.siteOk = response.ok; })
+          .catch(function () { results.siteOk = null; });
 
         Promise.all([p1, p2, p3]).then(function () {
           renderStatus(results);
@@ -881,29 +985,34 @@ permalink: /admin/index.html
         var html = '';
 
         // Overall status
-        var allGood = r.siteOk !== false;
-        var deployOk = r.deploy && (r.deploy.status === "built" || r.deploy.status === "success");
-        var synced = true;
+        var deployOk = !!(r.deploy && (r.deploy.status === "built" || r.deploy.status === "success"));
+        var synced = null;
 
         if (r.commit && r.deploy && r.deploy.commitSha) {
           synced = r.commit.sha.substring(0, 7) === r.deploy.commitSha;
         }
 
-        var overallOk = allGood && deployOk !== false;
+        var overallOk = r.siteOk === true && deployOk && synced === true;
+        var deployInProgress = r.deploy && (r.deploy.status === "building" || r.deploy.status === "queued");
+        var failed = r.siteOk === false || (r.deploy && !deployOk && !deployInProgress);
 
         // Status header
-        if (overallOk && synced) {
+        if (overallOk) {
           html += '<div style="text-align:center;padding:8px 0 12px;">'
             + '<div style="font-size:28px;">✅</div>'
             + '<div style="font-size:13px;font-weight:600;color:#16a34a;margin-top:4px;">Vše v pořádku</div></div>';
-        } else if (!synced) {
+        } else if (failed) {
+          html += '<div style="text-align:center;padding:8px 0 12px;">'
+            + '<div style="font-size:28px;">⚠️</div>'
+            + '<div style="font-size:13px;font-weight:600;color:#dc2626;margin-top:4px;">Problém s nasazením nebo webem</div></div>';
+        } else if (deployInProgress || synced === false) {
           html += '<div style="text-align:center;padding:8px 0 12px;">'
             + '<div style="font-size:28px;">🔄</div>'
-            + '<div style="font-size:13px;font-weight:600;color:#d97706;margin-top:4px;">Probíhá nasazení…</div></div>';
+            + '<div style="font-size:13px;font-weight:600;color:#d97706;margin-top:4px;">Nasazení není potvrzené</div></div>';
         } else {
           html += '<div style="text-align:center;padding:8px 0 12px;">'
             + '<div style="font-size:28px;">⚠️</div>'
-            + '<div style="font-size:13px;font-weight:600;color:#dc2626;margin-top:4px;">Problém s nasazením</div></div>';
+            + '<div style="font-size:13px;font-weight:600;color:#b45309;margin-top:4px;">Stav nelze ověřit</div></div>';
         }
 
         // Web status
@@ -920,10 +1029,10 @@ permalink: /admin/index.html
           var dLabel = r.deploy.status === "built" || r.deploy.status === "success" ? "Nasazeno" : r.deploy.status === "building" || r.deploy.status === "queued" ? "Probíhá" : r.deploy.status;
           var dBg = dLabel === "Nasazeno" ? "#dcfce7" : dLabel === "Probíhá" ? "#fef3c7" : "#fecaca";
           var dFg = dLabel === "Nasazeno" ? "#16a34a" : dLabel === "Probíhá" ? "#d97706" : "#dc2626";
-          html += row("GitHub Pages", statusBadge(dLabel, dBg, dFg));
+          html += row("Nasazení", statusBadge(dLabel, dBg, dFg));
           html += row("Naposledy nasazeno", timeAgo(r.deploy.updated || r.deploy.created));
         } else {
-          html += row("GitHub Pages", statusBadge("Neznámý", "#f3f4f6", "#6b7280"));
+          html += row("Nasazení", statusBadge("Neznámý", "#f3f4f6", "#6b7280"));
         }
 
         // Sync status
@@ -960,15 +1069,15 @@ permalink: /admin/index.html
         // Update dot color
         var dot = document.getElementById(STATUS_DOT);
         if (dot) {
-          if (overallOk && synced) {
+          if (overallOk) {
             dot.style.color = "#22c55e";
             dot.style.background = "#1e3a2f";
-          } else if (!synced) {
-            dot.style.color = "#fbbf24";
-            dot.style.background = "#374151";
-          } else {
+          } else if (failed) {
             dot.style.color = "#ef4444";
             dot.style.background = "#3b1520";
+          } else {
+            dot.style.color = "#fbbf24";
+            dot.style.background = "#374151";
           }
         }
       }

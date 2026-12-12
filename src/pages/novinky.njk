@@ -7,20 +7,25 @@ permalink: /novinky/
 <section class="section">
   <div class="container">
     <h1>Novinky</h1>
+    <p class="muted">Aktuální dění, zprávy a příběhy z našeho klubu.</p>
+  </div>
+</section>
 
+<section class="section">
+  <div class="container">
     {% if collections.news.length %}
       <div class="grid cards news-cards">
         {% for post in collections.news %}
           <article class="card">
             <div class="card__body">
-              <p class="muted">{{ post.date | czDate }}</p>
+              <p class="news-card__date">{{ post.date | czDate }}</p>
               <h2 class="card__title">{{ post.data.title }}</h2>
               {% if post.data.excerpt %}
                 <p class="news-card__excerpt">{{ post.data.excerpt }}</p>
               {% else %}
                 <p class="news-card__excerpt">{{ post.templateContent | striptags | truncate(120) }}</p>
               {% endif %}
-              <p><a class="btn" href="{{ post.url | url }}">Přečíst novinku</a></p>
+              <p><a class="card-link page-text-link" href="{{ post.url | url }}">Přečíst novinku <span aria-hidden="true">→</span></a></p>
             </div>
           </article>
         {% endfor %}

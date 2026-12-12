@@ -4,6 +4,8 @@ title: Nábor
 permalink: /nabor/
 ---
 
+{% from "partials/contact-link.njk" import contactLink %}
+
 <section class="section">
   <div class="container">
     <h1>{{ nabor_content.title }}</h1>
@@ -16,11 +18,15 @@ permalink: /nabor/
     </div>
 
     {% if nabor_content.contactName or nabor_content.contactEmail or nabor_content.contactPhone %}
-    <div style="margin-top:2rem;padding:1.5rem;background:var(--card-bg);border-radius:12px;border:1px solid var(--card-border);">
+    <div style="margin-top:2rem;padding:1.5rem;background:var(--bg-card);border-radius:12px;border:1px solid var(--border);">
       <h3 style="margin-top:0;">Kontakt</h3>
       {% if nabor_content.contactName %}<p><strong>{{ nabor_content.contactName }}</strong></p>{% endif %}
-      {% if nabor_content.contactEmail %}<p>Email: <a href="mailto:{{ nabor_content.contactEmail }}">{{ nabor_content.contactEmail }}</a></p>{% endif %}
-      {% if nabor_content.contactPhone %}<p>Tel: <a href="tel:{{ nabor_content.contactPhone }}">{{ nabor_content.contactPhone }}</a></p>{% endif %}
+      {% if nabor_content.contactEmail or nabor_content.contactPhone %}
+        <div class="contact-links">
+          {% if nabor_content.contactEmail %}{{ contactLink('email', nabor_content.contactEmail) }}{% endif %}
+          {% if nabor_content.contactPhone %}{{ contactLink('phone', nabor_content.contactPhone) }}{% endif %}
+        </div>
+      {% endif %}
     </div>
     {% endif %}
   </div>

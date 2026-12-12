@@ -1,32 +1,92 @@
 ---
-layout: layouts/page.njk
+layout: layouts/base.njk
 title: TJ Sokol Postoupky
 permalink: /
 hideTitle: true
 ---
 
+{% from "partials/match-url.njk" import matchUrl, matchLinkLabel %}
+<div class="home-redesign">
 <section class="hero">
   <div class="container">
     <div class="hero__inner">
       <div class="hero__text">
-        <h1>TJ Sokol Postoupky</h1>
-        <p class="muted">
-          Fotbalový oddíl pro muže a mládež. Tréninky několikrát v týdnu v Sokolovně Postoupky.
-        </p>
-
+        <p class="home-eyebrow">Fotbalový klub · Postoupky</p>
+        <h1>Fotbal, který nás <span>spojuje.</span></h1>
+        <p class="hero__description">Jsme TJ Sokol Postoupky. Jeden klub pro malé fotbalisty, hráče i fanoušky.</p>
         <div class="hero__cta">
-          <a class="btn" href="{{ '/novinky/' | url }}">Novinky</a>
-          <a class="btn btn--ghost" href="{{ '/nabor/' | url }}">Nábor</a>
-          <a class="btn btn--ghost" href="https://www.klubovyshop.cz/tj-sokol-postoupky/" target="_blank" rel="noopener">Klubový e-shop</a>
+          <a class="btn" href="{{ '/nabor/' | url }}">Přidej se k nám <span aria-hidden="true">→</span></a>
+          <a class="btn hero__secondary" href="{{ '/muzi/zapasy/' | url }}">Program zápasů</a>
         </div>
       </div>
 
-      <a href="{{ '/diskuze/' | url }}" class="hero__badge" title="Diskuze">
-        <div class="hero__badgeInner">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <aside class="home-match-panel" aria-label="Přehled zápasů">
+        <div class="home-match-panel__heading">
+          <div>
+            <p class="home-match-panel__label">Aktuálně v klubu</p>
+            <h2>Žijeme fotbalem</h2>
+          </div>
+          <img src="{{ '/assets/img/logo.png' | url }}" alt="" width="58" height="58">
         </div>
-      </a>
+        <a class="home-match-panel__item home-match-panel__link card-link" href="{{ matchUrl(matchesComputed.nextMatch) }}">
+          <p class="home-match-panel__label">Nejbližší zápas</p>
+          {% if matchesComputed.nextMatch %}
+            <p class="home-match-panel__teams">{{ matchesComputed.nextMatch.home }} <span>vs</span> {{ matchesComputed.nextMatch.away }}</p>
+            <p class="home-match-panel__meta">{{ matchesComputed.nextMatch._dateStr | czDate }}{% if matchesComputed.nextMatch.time %} · {{ matchesComputed.nextMatch.time }}{% endif %} · {{ matchesComputed.nextMatch._teamLabel }}</p>
+          {% else %}
+            <p class="home-match-panel__meta">Další zápas zatím není vypsaný.</p>
+          {% endif %}
+          <span class="home-match-panel__action">{{ matchLinkLabel(matchesComputed.nextMatch) }} →</span>
+        </a>
+        <a class="home-match-panel__item home-match-panel__link card-link" href="{{ matchUrl(matchesComputed.lastResult) }}">
+          <p class="home-match-panel__label">Poslední výsledek</p>
+          {% if matchesComputed.lastResult %}
+            <p class="home-match-panel__teams">{{ matchesComputed.lastResult.home }} <span class="home-match-panel__score">{{ matchesComputed.lastResult.homeScore }} : {{ matchesComputed.lastResult.awayScore }}</span> {{ matchesComputed.lastResult.away }}</p>
+            <p class="home-match-panel__meta">{{ matchesComputed.lastResult._dateStr | czDate }} · {{ matchesComputed.lastResult._teamLabel }}</p>
+          {% else %}
+            <p class="home-match-panel__meta">Zatím nemáme zapsaný žádný výsledek.</p>
+          {% endif %}
+          <span class="home-match-panel__action">{{ matchLinkLabel(matchesComputed.lastResult) }} →</span>
+        </a>
+      </aside>
     </div>
+  </div>
+</section>
+
+<nav class="home-shortcuts" aria-label="Rychlé odkazy">
+  <div class="container home-shortcuts__grid">
+    <a class="card-link home-shortcut" href="{{ '/muzi/zapasy/' | url }}"><span>Zápasy</span><span aria-hidden="true">→</span></a>
+    <a class="card-link home-shortcut" href="#tabulka"><span>Tabulka</span><span aria-hidden="true">→</span></a>
+    <a class="card-link home-shortcut" href="{{ '/mladez/' | url }}"><span>Mládež</span><span aria-hidden="true">→</span></a>
+    <a class="card-link home-shortcut" href="{{ '/novinky/' | url }}"><span>Novinky</span><span aria-hidden="true">→</span></a>
+  </div>
+</nav>
+
+<section class="section home-standings" id="tabulka">
+  <div class="container">
+    <div class="home-section-heading">
+      <div>
+        <p class="home-eyebrow">Muži · {{ leagueTableComputed.competition }} · {{ leagueTableComputed.season }}</p>
+        <h2>Tabulka soutěže</h2>
+        <p class="home-section-heading__description">Přehled mužské soutěže.</p>
+      </div>
+    </div>
+    {% include "partials/league-sync-status.njk" %}
+    {% if leagueTableComputed.teams | length %}
+      <p class="table-scroll-hint">Pro zobrazení celé tabulky posuňte tabulku do strany.</p>
+      <div class="stats-table-wrap" role="region" aria-label="Tabulka soutěže" tabindex="0">
+        <table class="stats-table league-table">
+          <thead><tr><th scope="col">#</th><th scope="col">Tým</th><th scope="col">Z</th><th scope="col">V</th><th scope="col">R</th><th scope="col">P</th><th scope="col">Skóre</th><th scope="col">B</th></tr></thead>
+          <tbody>
+            {% for team in leagueTableComputed.teams %}
+              <tr{% if 'Postoupky' in team.name %} class="league-table__highlight"{% endif %}>
+                <td>{{ team.pos }}</td><td>{{ team.name }}</td><td>{{ team.played }}</td><td>{{ team.wins }}</td><td>{{ team.draws }}</td><td>{{ team.losses }}</td><td>{{ team.goalsFor }}:{{ team.goalsAgainst }}</td><td><strong>{{ team.points }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
   </div>
 </section>
 
@@ -37,130 +97,108 @@ hideTitle: true
         <span class="shop-banner__tag">Novinka</span>
         <h2>Klubový e-shop TJ Sokol Postoupky</h2>
         <p>Sportovní oblečení s potiskem pro členy, hráče, trenéry, rodiče i fanoušky. Objednejte si svůj dres nebo oblečení s klubovým logem.</p>
+        <a class="card-link shop-banner__info" href="{{ '/eshop/' | url }}">Více o klubovém e-shopu →</a>
       </div>
       <a class="shop-banner__btn" href="https://www.klubovyshop.cz/tj-sokol-postoupky/" target="_blank" rel="noopener">Přejít do e-shopu &rarr;</a>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section home-updates" aria-labelledby="home-updates-title">
   <div class="container">
-    <div class="homeCards">
-      <article class="card">
-        <div class="card__body">
-          <h2 class="card__title">Poslední novinka</h2>
+    <div class="home-updates__heading">
+      <div>
+        <p class="home-eyebrow">Aktuálně z klubu</p>
+        <h2 id="home-updates-title">Co se u nás děje</h2>
+      </div>
+      <a class="card-link home-updates__all" href="{{ '/novinky/' | url }}">Všechny novinky <span aria-hidden="true">→</span></a>
+    </div>
 
+    <div class="home-updates__grid">
+      <article class="home-update home-update--news">
+        <div class="home-update__top">
+          <span class="home-update__label">Poslední novinka</span>
           {% set latest = collections.news | first %}
-
-          {% if latest %}
-            <p class="muted">{{ latest.date | czDate }}</p>
-            <h3>{{ latest.data.title }}</h3>
-            {% if latest.data.excerpt %}
-              <p>{{ latest.data.excerpt }}</p>
-            {% endif %}
-            <p><a class="btn" href="{{ latest.url | url }}">Přečíst novinku</a></p>
-          {% else %}
-            <p class="muted">Zatím tu nejsou žádné novinky.</p>
-          {% endif %}
+          {% if latest %}<span class="home-update__date">{{ latest.date | czDate }}</span>{% endif %}
         </div>
+        {% if latest %}
+          <h3 class="home-update__news-title">{{ latest.data.title }}</h3>
+          {% if latest.data.excerpt %}
+            <p class="home-update__excerpt">{{ latest.data.excerpt }}</p>
+          {% endif %}
+          <a class="card-link home-update__link" href="{{ latest.url | url }}">Přečíst novinku <span aria-hidden="true">→</span></a>
+        {% else %}
+          <p class="home-update__meta">Zatím tu nejsou žádné novinky.</p>
+        {% endif %}
       </article>
 
-      <article class="card">
-        <div class="card__body">
-          <h2 class="card__title">Nejbližší zápas</h2>
-
+      <div class="home-updates__matches">
+        <article class="home-update home-update--match">
+          <div class="home-update__top">
+            <h3 class="home-update__label">Nejbližší zápas</h3>
+            {% if matchesComputed.nextMatch %}
+              <span class="home-update__date">{{ matchesComputed.nextMatch._dateStr | czDate }}{% if matchesComputed.nextMatch.time %} · {{ matchesComputed.nextMatch.time }}{% endif %}</span>
+            {% endif %}
+          </div>
           {% if matchesComputed.nextMatch %}
-            <p class="muted">
-              {{ matchesComputed.nextMatch._dateStr | czDate }}
-              {% if matchesComputed.nextMatch.time %} · {{ matchesComputed.nextMatch.time }}{% endif %}
-            </p>
-
-            <p class="homeMatchLine">
-              <strong>{{ matchesComputed.nextMatch.home }}</strong>
-              vs
-              <strong>{{ matchesComputed.nextMatch.away }}</strong>
-            </p>
-
-            {% if matchesComputed.nextMatch.venue %}
-              <p class="muted">Místo: {{ matchesComputed.nextMatch.venue }}</p>
-            {% endif %}
-
-            {% if matchesComputed.nextMatch.liveUrl %}
-              <p><a class="btn btn--live" href="{{ matchesComputed.nextMatch.liveUrl }}" target="_blank" rel="noopener">Sledovat živě</a></p>
-            {% endif %}
-
-            <p>
-              {% if matchesComputed.nextMatch.team == "muzi" %}
-                <a href="{{ '/muzi/zapasy/' | url }}">Zobrazit všechny zápasy Mužů</a>
-              {% else %}
-                <a href="{{ '/mladez/' | url }}">Zobrazit všechny zápasy Mládeže</a>
-              {% endif %}
-            </p>
+            <p class="home-update__teams"><strong>{{ matchesComputed.nextMatch.home }}</strong> <span>vs</span> <strong>{{ matchesComputed.nextMatch.away }}</strong></p>
+            {% if matchesComputed.nextMatch.venue %}<p class="home-update__meta">Místo: {{ matchesComputed.nextMatch.venue }}</p>{% endif %}
+            <div class="home-update__actions">
+              <a class="card-link home-update__link" href="{{ matchUrl(matchesComputed.nextMatch) }}">{{ matchLinkLabel(matchesComputed.nextMatch) }} <span aria-hidden="true">→</span></a>
+              {% if matchesComputed.nextMatch.liveUrl %}<a class="card-link home-update__link" href="{{ matchesComputed.nextMatch.liveUrl }}" target="_blank" rel="noopener noreferrer">Sledovat živě ↗</a>{% endif %}
+            </div>
           {% else %}
-            <p class="muted">Zatím nemáme vypsaný žádný další zápas.</p>
-            <p><a href="{{ '/muzi/zapasy/' | url }}">Přejít na zápasy</a></p>
+            <p class="home-update__meta">Zatím nemáme vypsaný žádný další zápas.</p>
+            <a class="card-link home-update__link" href="{{ '/muzi/zapasy/' | url }}">Přejít na zápasy <span aria-hidden="true">→</span></a>
           {% endif %}
-        </div>
-      </article>
+        </article>
 
-      <article class="card">
-        <div class="card__body">
-          <h2 class="card__title">Poslední výsledek</h2>
-
+        <article class="home-update home-update--match">
+          <div class="home-update__top">
+            <h3 class="home-update__label">Poslední výsledek</h3>
+            {% if matchesComputed.lastResult %}
+              <span class="home-update__date">{{ matchesComputed.lastResult._dateStr | czDate }}{% if matchesComputed.lastResult.competition %} · {{ matchesComputed.lastResult.competition }}{% endif %}</span>
+            {% endif %}
+          </div>
           {% if matchesComputed.lastResult %}
-            <p class="muted">
-              {{ matchesComputed.lastResult._dateStr | czDate }}
-              {% if matchesComputed.lastResult.competition %} · {{ matchesComputed.lastResult.competition }}{% endif %}
-            </p>
-
-            <p class="homeMatchLine">
-              <strong>{{ matchesComputed.lastResult.home }}</strong>
-              {{ matchesComputed.lastResult.homeScore }} : {{ matchesComputed.lastResult.awayScore }}
-              <strong>{{ matchesComputed.lastResult.away }}</strong>
-            </p>
-
-            {% if matchesComputed.lastResult.venue %}
-              <p class="muted">Místo: {{ matchesComputed.lastResult.venue }}</p>
-            {% endif %}
-
-            <p>
-              {% if matchesComputed.lastResult.slug and matchesComputed.lastResult.team == "muzi" %}
-                <a href="{{ ('/muzi/zapasy/' + matchesComputed.lastResult.slug + '/') | url }}">Detail zápasu</a>
-              {% elseif matchesComputed.lastResult.slug and matchesComputed.lastResult.team == "mladez" and matchesComputed.lastResult.category %}
-                <a href="{{ ('/mladez/' + matchesComputed.lastResult.category + '/zapasy/' + matchesComputed.lastResult.slug + '/') | url }}">Detail zápasu</a>
-              {% elseif matchesComputed.lastResult.team == "muzi" %}
-                <a href="{{ '/muzi/zapasy/' | url }}">Historie zápasů Mužů</a>
-              {% else %}
-                <a href="{{ '/mladez/' | url }}">Historie zápasů Mládeže</a>
-              {% endif %}
-            </p>
+            <p class="home-update__teams"><strong>{{ matchesComputed.lastResult.home }}</strong> <span class="home-update__score">{{ matchesComputed.lastResult.homeScore }} : {{ matchesComputed.lastResult.awayScore }}</span> <strong>{{ matchesComputed.lastResult.away }}</strong></p>
+            {% if matchesComputed.lastResult.venue %}<p class="home-update__meta">Místo: {{ matchesComputed.lastResult.venue }}</p>{% endif %}
+            <a class="card-link home-update__link" href="{{ matchUrl(matchesComputed.lastResult) }}">{{ matchLinkLabel(matchesComputed.lastResult) }} <span aria-hidden="true">→</span></a>
           {% else %}
-            <p class="muted">Zatím nemáme zapsaný žádný výsledek.</p>
-            <p><a href="{{ '/muzi/zapasy/' | url }}">Doplnit výsledky</a></p>
+            <p class="home-update__meta">Zatím nemáme zapsaný žádný výsledek.</p>
+            <a class="card-link home-update__link" href="{{ '/muzi/zapasy/' | url }}">Přejít na zápasy <span aria-hidden="true">→</span></a>
           {% endif %}
-        </div>
-      </article>
-
+        </article>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section home-teams" aria-labelledby="home-teams-title">
   <div class="container">
-    <h2 style="text-align: center; margin-bottom: 2rem;">Fotbalové týmy</h2>
-    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
-      <a href="{{ '/muzi/' | url }}" class="card" style="text-decoration: none; color: inherit; cursor: pointer;">
-        <div class="card__body" style="text-align: center; padding: 2rem;">
-          <h3 class="card__title">Muži</h3>
-          <p class="muted">Přehled zápasů a týmu</p>
-        </div>
+    <div class="home-section-heading">
+      <div>
+        <p class="home-eyebrow">Jeden klub · Společný tým</p>
+        <h2 id="home-teams-title">Naše týmy</h2>
+      </div>
+    </div>
+    <div class="home-teams__grid">
+      <a href="{{ '/muzi/' | url }}" class="card-link home-team">
+        <span class="home-team__number" aria-hidden="true">01</span>
+        <span class="home-team__content">
+          <strong class="home-team__title">Muži</strong>
+          <span class="home-team__description">Přehled zápasů a týmu</span>
+        </span>
+        <span class="home-team__arrow" aria-hidden="true">→</span>
       </a>
 
-      <a href="{{ '/mladez/' | url }}" class="card" style="text-decoration: none; color: inherit; cursor: pointer;">
-        <div class="card__body" style="text-align: center; padding: 2rem;">
-          <h3 class="card__title">Mládež</h3>
-          <p class="muted">Všechny věkové kategorie</p>
-        </div>
+      <a href="{{ '/mladez/' | url }}" class="card-link home-team">
+        <span class="home-team__number" aria-hidden="true">02</span>
+        <span class="home-team__content">
+          <strong class="home-team__title">Mládež</strong>
+          <span class="home-team__description">Všechny věkové kategorie</span>
+        </span>
+        <span class="home-team__arrow" aria-hidden="true">→</span>
       </a>
     </div>
   </div>
@@ -171,6 +209,12 @@ hideTitle: true
 
     {% if calendarComputed.months.length %}
 
+      <div class="home-section-heading">
+        <div>
+          <p class="home-eyebrow">Co nás čeká</p>
+          <h2>Klubový kalendář</h2>
+        </div>
+      </div>
       {% set firstMonth = calendarComputed.months[0] %}
       <div class="cal-layout">
 
@@ -308,3 +352,4 @@ hideTitle: true
     {% endif %}
   </div>
 </section>
+</div>

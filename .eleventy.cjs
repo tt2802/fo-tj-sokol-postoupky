@@ -63,12 +63,15 @@ function videoKind(url) {
 module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
+  eleventyConfig.addPassthroughCopy({ "node_modules/immutable/dist/immutable.min.js": "admin/vendor/immutable.min.js" });
   eleventyConfig.addPassthroughCopy({ "src/CNAME": "CNAME" });
   eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
   eleventyConfig.addPassthroughCopy({ "src/_data/upcoming_matches.json": "_data/upcoming_matches.json" });
   eleventyConfig.addPassthroughCopy({ "src/_data/played_matches.json": "_data/played_matches.json" });
   eleventyConfig.addPassthroughCopy({ "src/_data/players.json": "_data/players.json" });
   eleventyConfig.addPassthroughCopy({ "src/_data/league_table.json": "_data/league_table.json" });
+  eleventyConfig.addPassthroughCopy({ "src/_data/league_table_sync.json": "_data/league_table_sync.json" });
+  eleventyConfig.addPassthroughCopy({ "src/_data/leagueSyncConfig.json": "_data/leagueSyncConfig.json" });
   eleventyConfig.addPassthroughCopy({ "src/_data/staff.json": "_data/staff.json" });
   eleventyConfig.addPassthroughCopy({ "src/_data/executive_board.json": "_data/executive_board.json" });
   eleventyConfig.addPassthroughCopy({ "src/_data/formation.json": "_data/formation.json" });
@@ -103,6 +106,11 @@ module.exports = function (eleventyConfig) {
     const js = DateTime.fromJSDate(new Date(str)).setZone("Europe/Prague");
     if (js.isValid) return js.setLocale("cs").toFormat("d. L. yyyy");
     return "";
+  });
+
+  eleventyConfig.addFilter("czDateTime", (value) => {
+    const dt = DateTime.fromISO(String(value || ""), { zone: "Europe/Prague" });
+    return dt.isValid ? dt.setLocale("cs").toFormat("d. L. yyyy HH:mm") : "";
   });
 
   // Helper to parse date string to Luxon DateTime

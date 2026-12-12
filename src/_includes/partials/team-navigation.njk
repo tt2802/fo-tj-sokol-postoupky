@@ -1,0 +1,16 @@
+<div class="page-nav-grid">
+  <a href="{{ (page.url ~ 'zapasy/') | url }}" class="card-link page-nav-card">
+    <span>
+      <strong class="page-nav-card__title">Zápasy</strong>
+      <span class="page-nav-card__description">Odehrané a nadcházející zápasy</span>
+    </span>
+    <span class="page-nav-card__arrow" aria-hidden="true">→</span>
+  </a>
+  <a href="{{ (page.url ~ 'tym/') | url }}" class="card-link page-nav-card">
+    <span>
+      <strong class="page-nav-card__title">Náš tým</strong>
+      <span class="page-nav-card__description">{{ rosterDescription | default('Soupiska hráčů') }}</span>
+    </span>
+    <span class="page-nav-card__arrow" aria-hidden="true">→</span>
+  </a>
+</div>

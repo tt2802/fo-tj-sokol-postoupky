@@ -4,6 +4,7 @@ permalink: /muzi/tym/index.html
 layout: layouts/page.njk
 ---
 
+{% from "partials/contact-link.njk" import contactLink %}
 
 <section class="section">
   <div class="container">
@@ -79,34 +80,15 @@ layout: layouts/page.njk
   <div class="container">
     <h2>Hráči</h2>
 
-    {% set menPlayers = players.men | default([]) | sort(false, false, 'number') %}
+    {% set menPlayers = playerProfiles.men | default([]) | sort(false, false, 'number') %}
 
     {% if menPlayers | length == 0 %}
       <p class="muted">Zatím zde nejsou žádní hráči. Doplníš je v administraci v sekci „Data → Hráči – Muži".</p>
     {% else %}
       <div class="grid cards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem;">
-        {% for p in menPlayers %}
-          <article class="card">
-            <div class="card__media" style="--media-aspect: 1 / 1; --media-radius: 4px 4px 0 0;">
-              {% if p.photo %}
-                {% set __alt = "Fotka hráče " ~ p.name %}
-                {% image p.photo, __alt, "(max-width: 280px) 100vw, 280px", "player-photo" %}
-              {% else %}
-                <div class="media-frame__placeholder media-frame__placeholder--compact">Bez fotky</div>
-              {% endif %}
-            </div>
-
-            <div class="card__body">
-              <h3 class="card__title">
-                {% if p.number %}<span style="font-size: 0.8em; color: var(--text-muted);">#{{ p.number }}</span> {% endif %}{{ p.name }}
-              </h3>
-
-              {% if p.position %}
-                <p class="muted">{{ p.position }}</p>
-              {% endif %}
-            </div>
-          </article>
-        {% endfor %}
+        {% asyncEach p in menPlayers %}
+          {% include "partials/player-card.njk" %}
+        {% endeach %}
       </div>
     {% endif %}
   </div>
@@ -121,7 +103,8 @@ layout: layouts/page.njk
     {% if stats | length == 0 %}
       <p class="muted">Zatím žádné statistiky – přidejte odehrané zápasy v administraci.</p>
     {% else %}
-      <div style="overflow-x:auto;">
+      <p class="table-scroll-hint">Pro zobrazení celé tabulky posuňte tabulku do strany.</p>
+      <div class="stats-table-wrap" role="region" aria-label="Statistiky hráčů" tabindex="0">
         <table class="stats-table">
           <thead>
             <tr>
@@ -179,15 +162,15 @@ layout: layouts/page.njk
               <p class="muted"><strong>{{ s.role }}</strong></p>
 
               {% if s.phone or s.email or s.contact %}
-                <div style="margin-top: 1rem; font-size: 0.9rem;">
+                <div class="contact-links">
                   {% if s.contact %}
                     <p>{{ s.contact }}</p>
                   {% endif %}
                   {% if s.phone %}
-                    <p><a href="tel:{{ s.phone }}">{{ s.phone }}</a></p>
+                    {{ contactLink('phone', s.phone) }}
                   {% endif %}
                   {% if s.email %}
-                    <p><a href="mailto:{{ s.email }}">{{ s.email }}</a></p>
+                    {{ contactLink('email', s.email) }}
                   {% endif %}
                 </div>
               {% endif %}
@@ -223,15 +206,15 @@ layout: layouts/page.njk
               <p class="muted"><strong>{{ m.role }}</strong></p>
 
               {% if m.phone or m.email or m.contact %}
-                <div style="margin-top: 1rem; font-size: 0.9rem;">
+                <div class="contact-links">
                   {% if m.contact %}
                     <p>{{ m.contact }}</p>
                   {% endif %}
                   {% if m.phone %}
-                    <p><a href="tel:{{ m.phone }}">{{ m.phone }}</a></p>
+                    {{ contactLink('phone', m.phone) }}
                   {% endif %}
                   {% if m.email %}
-                    <p><a href="mailto:{{ m.email }}">{{ m.email }}</a></p>
+                    {{ contactLink('email', m.email) }}
                   {% endif %}
                 </div>
               {% endif %}

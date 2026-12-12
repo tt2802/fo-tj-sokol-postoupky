@@ -1,0 +1,52 @@
+---
+layout: layouts/page.njk
+pagination:
+  data: playerProfiles.all
+  size: 1
+  alias: profile
+permalink: "{{ profile.url }}index.html"
+eleventyComputed:
+  title: "{{ profile.name | trim }}"
+  description: "Profil hráče {{ profile.name | trim }} · TJ Sokol Postoupky"
+---
+
+<section class="section">
+  <div class="container">
+    <a class="card-link player-profile__back" href="{{ profile.rosterUrl | url }}">← Zpět na soupisku</a>
+    <div class="player-profile">
+      <div class="player-profile__photo card__media">
+        {% if profile.photo %}
+          {% image profile.photo, "Fotografie: " ~ profile.name, "(max-width: 700px) 100vw, 360px", "player-photo" %}
+        {% else %}
+          <div class="media-frame__placeholder media-frame__placeholder--compact">Bez fotky</div>
+        {% endif %}
+      </div>
+      <div class="player-profile__info">
+        <p class="player-profile__eyebrow">{{ profile.teamLabel }} · TJ Sokol Postoupky</p>
+        <h1>{{ profile.name | trim }}</h1>
+        <dl class="player-profile__facts">
+          {% if profile.number %}<div><dt>Číslo</dt><dd>#{{ profile.number }}</dd></div>{% endif %}
+          {% if profile.position %}<div><dt>Pozice</dt><dd>{{ profile.position }}</dd></div>{% endif %}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Statistiky</h2>
+    {% if profile.stats %}
+      <p class="muted">Součet z odehraných zápasů zadaných na webu. Údaje mohou být neúplné.</p>
+      <dl class="player-profile__stats">
+        <div><dt>Zápasy</dt><dd>{{ profile.stats.matches }}</dd></div>
+        <div><dt>Góly</dt><dd>{{ profile.stats.goals }}</dd></div>
+        <div><dt>Asistence</dt><dd>{{ profile.stats.assists }}</dd></div>
+        <div><dt>Žluté karty</dt><dd>{{ profile.stats.yellowCards }}</dd></div>
+        <div><dt>Červené karty</dt><dd>{{ profile.stats.redCards }}</dd></div>
+      </dl>
+    {% else %}
+      <p class="muted">Statistiky pro tuto kategorii zatím nejsou k dispozici.</p>
+    {% endif %}
+  </div>
+</section>

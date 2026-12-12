@@ -4,6 +4,8 @@ permalink: /tym/
 layout: layouts/page.njk
 ---
 
+{% from "partials/contact-link.njk" import contactLink %}
+
 <section class="section">
   <div class="container">
     <h1>Tým</h1>
@@ -67,20 +69,19 @@ layout: layouts/page.njk
               <p class="muted">{{ s.role }}</p>
 
               {% if s.contact or s.phone or s.email %}
-                <p class="muted">
-                  Kontakt:
+                <div class="contact-links">
                   {% if s.contact %}
                     {% if "@" in s.contact %}
-                      <a href="mailto:{{ s.contact }}">{{ s.contact }}</a>
+                      {{ contactLink('email', s.contact) }}
                     {% else %}
-                      {{ s.contact }}
+                      <p class="muted">Kontakt: {{ s.contact }}</p>
                     {% endif %}
                   {% elseif s.email %}
-                    <a href="mailto:{{ s.email }}">{{ s.email }}</a>
+                    {{ contactLink('email', s.email) }}
                   {% elseif s.phone %}
-                    <a href="tel:{{ s.phone }}">{{ s.phone }}</a>
+                    {{ contactLink('phone', s.phone) }}
                   {% endif %}
-                </p>
+                </div>
               {% endif %}
             </div>
           </article>

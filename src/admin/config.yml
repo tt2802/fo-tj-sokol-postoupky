@@ -318,7 +318,7 @@ collections:
             name: "teams"
             widget: "list"
             collapsed: true
-            hint: "Zadejte výhry, remízy, prohry a skóre. Zápasy, body i pořadí se na webu spočítají automaticky. Při shodě bodů rozhoduje rozdíl skóre a poté více vstřelených gólů."
+            hint: "Ruční záložní tabulka před první úspěšnou synchronizací z Fotbal.cz. Poté má přednost poslední stažená tabulka."
             summary: "{{fields.name}} — {{fields.wins}} výher, {{fields.draws}} remíz, {{fields.losses}} proher"
             fields:
               - { label: "Název týmu", name: "name", widget: "string" }
@@ -783,6 +783,22 @@ collections:
     label: "Nastavení"
     description: "Nastavení webu a kategorie mládeže"
     files:
+      - name: "league_sync"
+        label: "Zdroj tabulky mužů"
+        file: "src/_data/leagueSyncConfig.json"
+        description: "Nastavení pro hodinovou synchronizaci. Při chybě zůstane poslední úspěšně stažená tabulka."
+        fields:
+          - label: "Adresa soutěže na Fotbal.cz"
+            name: "sourceUrl"
+            widget: "string"
+            pattern: ["^https://www[.]fotbal[.]cz/souteze/turnaje/hlavni/[0-9a-fA-F-]+/?$", "Použijte adresu hlavní stránky soutěže na www.fotbal.cz."]
+          - label: "Sezóna"
+            name: "season"
+            widget: "string"
+            pattern: ["^[0-9]{4}/[0-9]{4}$", "Použijte formát 2026/2027."]
+          - { label: "Přesný název soutěže", name: "competition", widget: "string" }
+          - { label: "Očekávaný počet týmů", name: "expectedTeams", widget: "number", value_type: "int", min: 2, max: 50, hint: "Před uložením ověřte počet na Fotbal.cz." }
+
       - name: "site"
         label: "Nastavení webu"
         file: "src/_data/site.json"
