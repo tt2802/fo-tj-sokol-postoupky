@@ -42,7 +42,7 @@
   if (themeBtn) {
     // Restore saved preference.
     const saved = localStorage.getItem("theme");
-    if (saved) {
+    if (saved === "light" || saved === "dark") {
       document.documentElement.setAttribute("data-theme", saved);
     }
     function updateThemeLabel() {
