@@ -2,5 +2,33 @@
   "folders": [
     "Muzi_Profilovky"
   ],
-  "files": {}
+  "files": {
+    "src/assets/img/uploads/benedik_adam.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/cervenak.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/bulička.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/branko.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/cureja_patrik.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/david_sklenar.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/filda.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/kytlica_richard.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/hrdlička.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/francesco.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/lutonsky_libor.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/luky_gabrhelik.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/majtner_jan.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/mara_simcak.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/maty_morkus.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/nicholas.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/merli_mathias.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/pavel.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/meky.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/penicka_michal.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/pindak.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/potocny_matej.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/tomas_kubin.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/zigmund-p.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/vy_jakub.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/ulman.jpg": "Muzi_Profilovky",
+    "src/assets/img/uploads/zigmund_michal.jpg": "Muzi_Profilovky"
+  }
 }
