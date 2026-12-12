@@ -15,8 +15,15 @@ permalink: /novinky/
   <div class="container">
     {% if collections.news.length %}
       <div class="grid cards news-cards">
-        {% for post in collections.news %}
+        {% asyncEach post in collections.news %}
+          {% set postAlbum = post.data.album | albumBySlug(gallery.albums) %}
+          {% set postImage = post.data.thumbnail or postAlbum.cover %}
           <article class="card">
+            {% if postImage %}
+              <div class="card__media news-card__media">
+                {% image postImage, post.data.title, "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 360px", "news-card__image" %}
+              </div>
+            {% endif %}
             <div class="card__body">
               <p class="news-card__date">{{ post.date | czDate }}</p>
               <h2 class="card__title">{{ post.data.title }}</h2>
@@ -28,7 +35,7 @@ permalink: /novinky/
               <p><a class="card-link page-text-link" href="{{ post.url | url }}">Přečíst novinku <span aria-hidden="true">→</span></a></p>
             </div>
           </article>
-        {% endfor %}
+        {% endeach %}
       </div>
     {% else %}
       <p>Zatím tu nejsou žádné novinky.</p>

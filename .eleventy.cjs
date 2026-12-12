@@ -86,6 +86,12 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("striptags", stripTags);
   eleventyConfig.addFilter("truncate", truncateText);
   eleventyConfig.addFilter("md", (content) => mdLib.render(content || ""));
+  eleventyConfig.addFilter("albumBySlug", (slug, albums) =>
+    Array.isArray(albums) && slug ? albums.find((album) => album && album.slug === slug) : null
+  );
+  eleventyConfig.addFilter("matchBySlug", (slug, matches) =>
+    Array.isArray(matches) && slug ? matches.find((match) => match && match.slug === slug) : null
+  );
   eleventyConfig.addFilter("where", (arr, key, value) => {
     if (!Array.isArray(arr)) return [];
     return arr.filter((item) => item && item[key] === value);
@@ -299,6 +305,10 @@ module.exports = function (eleventyConfig) {
     }
 
     async function imageShortcode(src, alt = "", sizes = "(max-width: 600px) 100vw, 600px", cls = "") {
+      const escapeAttr = (value) => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      alt = escapeAttr(alt);
+      sizes = escapeAttr(sizes);
+      cls = escapeAttr(cls);
       if (!src) {
         return `<img src="${placeholderDataUrl(alt, cls)}" alt="${alt || "Bez fotky"}" class="${cls}" loading="lazy" decoding="async">`;
       }

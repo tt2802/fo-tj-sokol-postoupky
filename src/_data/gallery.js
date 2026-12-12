@@ -8,15 +8,27 @@ function normalizeGalleryShape(input) {
 	const data = input && typeof input === 'object' ? input : {};
 
 	if (Array.isArray(data.albums)) {
-		return { albums: data.albums };
+		return { albums: data.albums.map(normalizeAlbum) };
 	}
 
 	if (data.data && Array.isArray(data.data.albums)) {
-		return { albums: data.data.albums };
+		return { albums: data.data.albums.map(normalizeAlbum) };
 	}
 
 	if (Array.isArray(data)) {
-		return { albums: data };
+		return { albums: data.map(normalizeAlbum) };
+	}
+
+	function normalizeAlbum(album) {
+		const photos = Array.isArray(album.photos) ? album.photos.slice() : [];
+		const bulk = Array.isArray(album.bulkSelect) ? album.bulkSelect : [album.bulkSelect];
+		for (const item of bulk) {
+			const src = typeof item === 'string' ? item : item && item.photo;
+			if (src && !photos.some((photo) => (typeof photo === 'string' ? photo : photo.photo) === src)) {
+				photos.push({ photo: src });
+			}
+		}
+		return { ...album, photos };
 	}
 
 	return { albums: [] };

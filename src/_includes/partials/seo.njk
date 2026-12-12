@@ -1,6 +1,8 @@
 {# basic SEO meta tags #}
 {# description fallback: use page data or truncated content if not set #}
-{% if description is not defined and content %}
+{% if not description and excerpt %}
+  {% set description = excerpt %}
+{% elif description is not defined and content %}
   {% set description = content | striptags | truncate(160) %}
 {% endif %}
 {% if description %}
@@ -22,12 +24,16 @@
 <meta property="og:title" content="{{ title }}">
 {% endif %}
 
-{% if ogDescription %}
-<meta property="og:description" content="{{ ogDescription }}">
+{% if ogDescription or description %}
+<meta property="og:description" content="{{ ogDescription or description }}">
 {% endif %}
 
-{% if ogImage %}
-<meta property="og:image" content="{{ ogImage | url }}">
-{% elif site.ogImage %}
-<meta property="og:image" content="{{ site.ogImage | url }}">
+{% set linkedAlbum = album | albumBySlug(gallery.albums) %}
+{% set shareImage = ogImage or thumbnail or linkedAlbum.cover or site.ogImage %}
+{% if shareImage %}
+  {% if shareImage.startsWith("http://") or shareImage.startsWith("https://") %}
+<meta property="og:image" content="{{ shareImage }}">
+  {% else %}
+<meta property="og:image" content="{{ site.url | default('') }}{{ shareImage | url }}">
+  {% endif %}
 {% endif %}

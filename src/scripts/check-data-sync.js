@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 const fs = require("fs");
 const path = require("path");
+const yaml = require("js-yaml");
 
 const root = process.cwd();
 const configPath = path.join(root, "src", "admin", "config.yml");
@@ -11,13 +12,11 @@ function readText(filePath) {
 }
 
 function parseAdminFileRefs(yamlText) {
-	const refs = [];
-	const regex = /^\s*file:\s*"([^"]+)"\s*$/gm;
-	let m;
-	while ((m = regex.exec(yamlText)) !== null) {
-		refs.push(m[1]);
-	}
-	return Array.from(new Set(refs));
+	const config = yaml.load(yamlText);
+	const collections = Array.isArray(config.collections) ? config.collections : [];
+	return Array.from(new Set(collections.flatMap((collection) =>
+		Array.isArray(collection.files) ? collection.files.map((file) => file.file).filter(Boolean) : []
+	)));
 }
 
 function toPosix(p) {

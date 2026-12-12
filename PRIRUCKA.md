@@ -14,13 +14,22 @@ Vítej! Tady návod jak editovat obsah webu pomocí administrace.
 
 ## 🌍 Kdy se změna projeví na veřejném webu
 
-Po kliknutí na **Uložit** v adminu se stane toto:
+Administrace používá redakční workflow pro všechny kolekce:
 
-1. Admin vytvoří commit do větve `main` na GitHubu.
-2. Automaticky se spustí GitHub Actions workflow (`Deploy to GitHub Pages`).
-3. Proběhne build webu a nasazení na veřejný web.
+1. **Uložit** vytvoří koncept v samostatné větvi a pull request. Koncept lze
+   znovu otevřít v části **Schvalování**; sám o sobě nespustí nasazení.
+2. Po zveřejnění Decap sloučí změnu do větve `main`.
+3. Automaticky se spustí GitHub Actions workflow (`Deploy to GitHub Pages`)
+   a nasadí web.
 
-Obvykle to trvá **1–3 minuty** (někdy déle podle fronty GitHubu).
+Od zveřejnění to obvykle trvá **1–3 minuty** (někdy déle podle fronty GitHubu).
+Koncept není soukromý: vidí jej lidé s přístupem k repozitáři a v případě
+veřejného repozitáře může být jeho větev a pull request veřejně dostupný.
+K vytvoření a sloučení pull requestu je potřeba odpovídající oprávnění.
+
+Lokální Decap proxy podporuje redakční workflow pouze v režimu `git` a při
+uložení může zahrnout všechny změny v daném repozitáři. Testujte proto jen
+v oddělené lokální kopii; výchozí režim `fs` koncepty nepodporuje.
 
 > Admin nyní automaticky obnovuje data mezi záložkami (hráči/zápasy) po uložení. Pokud máš otevřených více oken adminu, synchronizují se průběžně.
 
@@ -77,13 +86,17 @@ chybové hlášení a případně obnovte stránku. Ukazatel **Stav** může uv�
    - **Titulek** – nadpis články, např. "Frajer vítězství 3:2 nad Hulínem"
    - **Datum** – kdy byl článek napsán
    - **Perex** – krátký úryvek (bude se zobrazovat v seznamu)
+   - **Typ novinky** – report, pozvánka nebo běžná novinka
+   - **Odehraný zápas** – u reportu zvol zápas pro automatické zobrazení týmů, data a výsledku
+   - **Propojené album** – volitelně vyber již uložené album; není-li vybrán vlastní náhledový obrázek, použije se jeho úvodní fotka
+   - Osnovu můžeš vložit v editoru obsahu přes **Přidat součástku**
    - **Obsah** – celý text, můžeš používat **Markdown**:
      - `# Nadpis`  
      - `**tučný text**`
      - `[odkaz](https://example.com)`
      - `![obrázek](https://example.com/foto.jpg)`
 
-4. Klikni **Uložit** – článek se automaticky publikuje
+4. Ulož koncept a po kontrole jej zveřejni podle postupu výše.
 
 ---
 
@@ -161,10 +174,15 @@ adresy i po odstranění diakritiky, jinak sestavení webu upozorní na duplicit
 3. Vyplň:
    - **Název alba** – např. "Meziligový turnaj 2026"
    - **Datum** – kdy byla fotka pořízena
-   - **Slug** – název bez mezer a háčků, např. "meziligovy-turnaj-2026"
+   - **Adresa alba** – u nového alba může zůstat prázdná; při uložení se vytvoří podle názvu. U zveřejněného alba ji neměň.
    - **Úvodní fotka** – hlavní fotka alba
-   - **Fotky** – klikni **Přidat fotku** a nahraj všechny fotky z akce
-4. Klikni **Uložit**
+   - **Rychlé přidání více fotek** – v knihovně vyber fotografie a potvrď výběr; jednotlivé fotky lze také přidávat do seznamu **Fotky**
+4. Ulož koncept a po kontrole jej zveřejni.
+
+Používej JPG, PNG nebo WebP. Soubory HEIC/HEIF z iPhonu nejprve převeď na
+JPG. Velké fotografie před nahráním zmenši; web originály při nahrání nezmenšuje.
+Na mobilu zatím není ověřen spolehlivý hromadný výběr, případně přidávej fotky
+jednotlivě.
 
 > Fotky se budou zobrazovat na stránce `/galerie/`
 

@@ -18,7 +18,7 @@ display_url: https://www.fotbalpostoupky.cz
 media_folder: "src/assets/img/uploads"
 public_folder: "/assets/img/uploads"
 
-publish_mode: simple
+publish_mode: editorial_workflow
 
 commit_messages:
   create: "chore(cms): vytvořen obsah {{collection}}/{{slug}}"
@@ -42,6 +42,8 @@ collections:
     summary: "{{date}} — {{title}}"
     sortable_fields: ["date", "title"]
     preview_url: "{{site_url}}/novinky/{{slug}}/"
+    editor:
+      preview: true
     fields:
       - { label: "Titulek", name: "title", widget: "string", hint: "Hlavni nadpis clanku" }
       - label: "Datum"
@@ -52,8 +54,40 @@ collections:
         time_format: false
         picker_utc: true
       - { label: "Perex", name: "excerpt", widget: "text", required: false, hint: "Kratky uvodni text zobrazeny v prehledu novinek" }
+      - label: "Typ novinky"
+        name: "articleType"
+        widget: "select"
+        required: false
+        default: "news"
+        options:
+          - { label: "Běžná novinka", value: "news" }
+          - { label: "Report ze zápasu", value: "report" }
+          - { label: "Pozvánka", value: "invitation" }
+      - label: "Odehraný zápas pro report"
+        name: "match"
+        widget: "relation"
+        collection: "matches"
+        file: "played_matches"
+        search_fields: ["items.*.home", "items.*.away", "items.*.date"]
+        display_fields: ["items.*.home", "items.*.away", "items.*.date"]
+        value_field: "items.*.slug"
+        required: false
+        hint: "Po výběru se datum, týmy a výsledek zobrazí v článku. Rozepsaný text se nemění."
+      - { label: "Datum akce pro pozvánku", name: "eventDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "DD.MM.YYYY", time_format: false, required: false }
+      - { label: "Čas akce", name: "eventTime", widget: "string", required: false }
+      - { label: "Místo akce", name: "eventVenue", widget: "string", required: false }
       - { label: "Obsah", name: "body", widget: "markdown" }
       - { label: "Náhledový obrázek", name: "thumbnail", widget: "image", required: false, hint: "Fotka zobrazena v přehledu novinek" }
+      - label: "Propojené album"
+        name: "album"
+        widget: "relation"
+        collection: "content"
+        file: "gallery"
+        search_fields: ["albums.*.title"]
+        display_fields: ["albums.*.title"]
+        value_field: "albums.*.slug"
+        required: false
+        hint: "Bez vlastní úvodní fotky se použije titulní fotka vybraného alba."
 
   # ────────────────────────────────────────────────
   # ZÁPASY
@@ -702,7 +736,7 @@ collections:
                 required: true
                 hint: "Datum, kdy se akce konala"
               - { label: "Popis alba", name: "description", widget: "text", required: false, hint: "Krátký popis toho, co je na fotkách" }
-              - { label: "Slug", name: "slug", widget: "string", hint: "např. soustredeni-2026", required: true }
+              - { label: "Adresa alba (slug)", name: "slug", widget: "string", hint: "U nového alba nechte prázdné pro vytvoření adresy podle názvu. U zveřejněného alba adresu neměňte.", required: false }
               - { label: "Úvodní fotka", name: "cover", widget: "image", required: false }
               - label: "Rychlé přidání více fotek"
                 name: "bulkSelect"
@@ -710,7 +744,7 @@ collections:
                 required: false
                 choose_url: false
                 allow_multiple: true
-                hint: "Klikni, označ víc fotek najednou a potvrď „Vybrat označené“. Po uložení se automaticky přidají do seznamu Fotky níže."
+                hint: "Označte více fotek a potvrďte výběr. Použijte JPG, PNG nebo WebP; HEIC/HEIF z iPhonu nejprve převeďte na JPG. Velké fotky předem zmenšete."
                 media_library:
                   config:
                     multiple: true

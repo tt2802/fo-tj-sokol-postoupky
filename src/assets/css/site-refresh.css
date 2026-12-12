@@ -445,6 +445,35 @@ a.partner-card:focus-visible {
   border-top: 4px solid var(--primary);
 }
 
+.news-card__media,
+.news-detail__media {
+  --media-aspect: 16 / 9;
+  --media-fit: cover;
+}
+
+.news-card__media {
+  --media-radius: 0;
+}
+
+.news-detail__media {
+  margin: 1.25rem 0;
+}
+
+.news-album {
+  margin-top: 1.5rem;
+}
+
+.news-album__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.75rem;
+}
+
+.news-album__photo {
+  --media-aspect: 1 / 1;
+  --media-fit: cover;
+}
+
 .news-cards .card:hover,
 .match-card:hover {
   transform: none;

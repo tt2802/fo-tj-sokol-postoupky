@@ -18,7 +18,7 @@ excerpt: >+
 
   Tělocvičná jednota Sokol Postoupky (OFS Kroměříž)
 
-thumbnail: https://www.fotbal.cz/facr/komunike-ze-zasedani-vv-facr-ze-dne-4-listopadu-2025/a23229
+thumbnail: ""
 ---
 [Komuniké ze zasedání VV FAČR ze dne 4. listopadu 2025 | FOTBAL.CZ](https://www.fotbal.cz/facr/komunike-ze-zasedani-vv-facr-ze-dne-4-listopadu-2025/a23229)
 

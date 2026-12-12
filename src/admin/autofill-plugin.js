@@ -1661,8 +1661,21 @@
             }
 
             var IGallery = window.Immutable;
+            var usedAlbumSlugs = {};
+            albums.forEach(function (item) {
+              var existing = item && item.toJS ? item.toJS() : item;
+              if (existing && existing.slug) usedAlbumSlugs[String(existing.slug).toLowerCase()] = true;
+            });
             var updatedAlbums = albums.map(function (albumItem) {
               var albumObj = albumItem && albumItem.toJS ? albumItem.toJS() : albumItem;
+              var albumSlug = albumObj.slug;
+              if (!albumSlug) {
+                albumSlug = toSlug(albumObj.title);
+                if (!albumSlug || usedAlbumSlugs[albumSlug.toLowerCase()]) {
+                  throw new Error("Albu „" + (albumObj.title || "") + "“ nelze vytvořit jedinečnou adresu. Vyplňte adresu alba ručně.");
+                }
+                usedAlbumSlugs[albumSlug.toLowerCase()] = true;
+              }
               var normalizedPhotos = Array.isArray(albumObj.photos)
                 ? albumObj.photos.map(function (photoItem) {
                     if (typeof photoItem === "string") return { photo: photoItem };
@@ -1693,7 +1706,11 @@
                 normalizedPhotos.push({ photo: key });
               });
 
-              var nextAlbum = Object.assign({}, albumObj, { photos: normalizedPhotos });
+              var imagePaths = normalizedPhotos.map(function (item) { return item.photo; }).concat([albumObj.cover]);
+              if (imagePaths.some(function (path) { return /\.hei[cf](?:[?#].*)?$/i.test(String(path || "")); })) {
+                throw new Error("Album obsahuje soubor HEIC/HEIF. Na iPhonu jej převeďte nebo exportujte do JPG a nahrajte znovu.");
+              }
+              var nextAlbum = Object.assign({}, albumObj, { slug: albumSlug, photos: normalizedPhotos });
               if (Object.prototype.hasOwnProperty.call(nextAlbum, "bulkPhotos")) {
                 delete nextAlbum.bulkPhotos;
               }

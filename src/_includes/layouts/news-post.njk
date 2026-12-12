@@ -4,6 +4,9 @@ layout: layouts/base.njk
 
 <section class="section news-detail">
   <div class="container">
+    {% set newsAlbum = album | albumBySlug(gallery.albums) %}
+    {% set newsImage = thumbnail or newsAlbum.cover %}
+    {% set reportMatch = match | matchBySlug(matchesComputed.played) %}
     <article class="prose">
       <p class="muted">
         {{ page.date | czDate }}
@@ -11,8 +14,46 @@ layout: layouts/base.njk
 
       <h1>{{ title }}</h1>
 
+      {% if newsImage %}
+        <div class="card__media news-detail__media">
+          {% image newsImage, title, "(max-width: 800px) 100vw, 800px", "news-detail__image" %}
+        </div>
+      {% endif %}
+
+      {% if articleType == "report" and reportMatch %}
+        <p><strong>{{ reportMatch.home }} – {{ reportMatch.away }} {{ reportMatch.homeScore }}:{{ reportMatch.awayScore }}</strong><br>
+        {{ reportMatch.date | czDate }}</p>
+      {% elif articleType == "invitation" and (eventDate or eventTime or eventVenue) %}
+        <p>
+          {% if eventDate %}<strong>Datum:</strong> {{ eventDate | czDate }}<br>{% endif %}
+          {% if eventTime %}<strong>Čas:</strong> {{ eventTime }}<br>{% endif %}
+          {% if eventVenue %}<strong>Místo:</strong> {{ eventVenue }}{% endif %}
+        </p>
+      {% endif %}
+
       {{ content | safe }}
     </article>
+
+    {% if newsAlbum %}
+      <section class="content-card news-album" aria-label="Fotogalerie k článku">
+        <div class="card__body">
+          <h2>Fotogalerie</h2>
+          {% if newsAlbum.photos | length %}
+            <div class="news-album__photos">
+              {% asyncEach photo in newsAlbum.photos %}
+                {% if loop.index <= 4 %}
+                  {% set photoSrc = photo.photo if photo.photo else photo %}
+                  <div class="card__media news-album__photo">
+                    {% image photoSrc, photo.caption or newsAlbum.title, "(max-width: 600px) 50vw, 200px", "gallery-thumb" %}
+                  </div>
+                {% endif %}
+              {% endeach %}
+            </div>
+          {% endif %}
+          <p><a class="card-link page-text-link" href="{{ ('/galerie/' ~ newsAlbum.slug ~ '/') | url }}">Zobrazit celé album →</a></p>
+        </div>
+      </section>
+    {% endif %}
 
     {# ── Komentáře ── #}
     <section class="comments-section" id="commentsSection">

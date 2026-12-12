@@ -63,11 +63,26 @@ test("admin save keeps clean data and preserves renamed player aliases", async (
 test("admin gallery save merges selected photos without duplicates", async () => {
   const { preSave } = await setup();
   const result = preSave({ entry: entry("src/_data/gallery.yml", {
-    albums: [{ name: "Album", photos: [{ photo: "/one.jpg" }], bulkPhotos: ["/one.jpg", "/two.jpg"] }]
+    albums: [{ title: "Album", slug: "stara-adresa", photos: [{ photo: "/one.jpg" }], bulkPhotos: ["/one.jpg", "/two.jpg"] }]
   }) });
   assert.deepEqual(result.toJS(), {
-    albums: [{ name: "Album", photos: [{ photo: "/one.jpg" }, { photo: "/two.jpg" }] }]
+    albums: [{ title: "Album", slug: "stara-adresa", photos: [{ photo: "/one.jpg" }, { photo: "/two.jpg" }] }]
   });
+});
+
+test("gallery save creates unique new slugs and rejects HEIC without changing existing slugs", async () => {
+  const { preSave } = await setup();
+  const pathname = "src/_data/gallery.yml";
+  const albums = [
+    { title: "Přejmenované album", slug: "stara-adresa", photos: [] },
+    { title: "Zápas v Postoupkách", bulkSelect: ["/one.jpg", "/two.jpg"] }
+  ];
+  const saved = preSave({ entry: entry(pathname, { albums }) }).toJS().albums;
+  assert.equal(saved[0].slug, "stara-adresa");
+  assert.equal(saved[1].slug, "zapas-v-postoupkach");
+  assert.deepEqual(saved[1].photos, [{ photo: "/one.jpg" }, { photo: "/two.jpg" }]);
+  assert.throws(() => preSave({ entry: entry(pathname, { albums: [...albums, { title: "Zápas v Postoupkách" }] }) }), /jedinečnou adresu/);
+  assert.throws(() => preSave({ entry: entry(pathname, { albums: [{ title: "Foto", cover: "/photo.HEIC" }] }) }), /HEIC\/HEIF/);
 });
 
 test("admin preserves standings metadata and explicitly entered values", async () => {
