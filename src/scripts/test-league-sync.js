@@ -85,3 +85,16 @@ test("men's table renders official order, source values and synchronization time
     require.cache[modulePath].exports = previous;
   }
 });
+
+test("standings status shows paused updates for manual and previously synchronized data", () => {
+  const env = nunjucks.configure(path.join(__dirname, "..", "_includes"), { autoescape: true });
+  env.addFilter("czDateTime", () => "12. 12. 2026 13:34");
+  for (const syncedAt of [null, "2026-12-12T12:34:00.000Z"]) {
+    const rendered = env.render("partials/league-sync-status.njk", {
+      leagueTableComputed: { syncedAt, sourceUrl: config.sourceUrl }
+    });
+    assert.match(rendered, /Automatická aktualizace je nyní vypnutá/);
+    assert.match(rendered, syncedAt ? /12\. 12\. 2026 13:34/ : /Ručně spravovaná data/);
+    assert.ok(rendered.includes(config.sourceUrl));
+  }
+});

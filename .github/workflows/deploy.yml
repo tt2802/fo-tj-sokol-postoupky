@@ -7,11 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       sync_standings:
-        description: "Před nasazením zkusit synchronizovat tabulku z Fotbal.cz"
+        description: "Před nasazením ručně vyzkoušet synchronizaci (aktuálně blokována)"
         type: boolean
         default: false
-  schedule:
-    - cron: "17 * * * *"
 
 permissions:
   contents: write
@@ -43,7 +41,7 @@ jobs:
         run: node --test src/scripts/test-league-sync.js src/scripts/test-admin-save.js
 
       - name: Synchronize official men's standings
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.sync_standings)
+        if: github.event_name == 'workflow_dispatch' && inputs.sync_standings
         run: node src/scripts/sync-league-table.js
 
       - name: Normalize admin JSON payloads (defensive)

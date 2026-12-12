@@ -318,7 +318,7 @@ collections:
             name: "teams"
             widget: "list"
             collapsed: true
-            hint: "Ruční záložní tabulka před první úspěšnou synchronizací z Fotbal.cz. Poté má přednost poslední stažená tabulka."
+            hint: "Ručně spravovaná tabulka. Zápasy a body se počítají z výsledků; pořadí při shodě bodů nemusí odpovídat oficiální tabulce. Po úspěšné synchronizaci má přednost stažená tabulka."
             summary: "{{fields.name}} — {{fields.wins}} výher, {{fields.draws}} remíz, {{fields.losses}} proher"
             fields:
               - { label: "Název týmu", name: "name", widget: "string" }
@@ -786,7 +786,7 @@ collections:
       - name: "league_sync"
         label: "Zdroj tabulky mužů"
         file: "src/_data/leagueSyncConfig.json"
-        description: "Nastavení pro hodinovou synchronizaci. Při chybě zůstane poslední úspěšně stažená tabulka."
+        description: "Automatická synchronizace je vypnutá: Fotbal.cz odmítá přístup z GitHub Actions. Nastavení je připravené pro pozdější ověření."
         fields:
           - label: "Adresa soutěže na Fotbal.cz"
             name: "sourceUrl"

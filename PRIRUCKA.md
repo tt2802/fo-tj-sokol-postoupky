@@ -34,28 +34,32 @@ Pokud změna není vidět:
 
 ## ⚽ Tabulka mužů z Fotbal.cz
 
-GitHub Actions se jednou za hodinu pokusí stáhnout tabulku mimo prohlížeč.
-Po kontrole všech řádků uloží samostatný snímek, zaznamená čas synchronizace
-a nasadí web. Pokud stažení nebo kontrola selže, workflow skončí chybou a
-poslední zveřejněná data zůstanou beze změny. Chybu lze najít v záložce
-**Actions**. Před první úspěšnou synchronizací web zobrazuje ručně spravovanou
-tabulku a výslovně ji tak označuje.
-Pokus lze spustit také ručně ve workflow **Deploy to GitHub Pages** pomocí
-volby **sync_standings**. Ruční nasazení bez této volby synchronizaci nevyžaduje.
+Automatická aktualizace je vypnutá: Fotbal.cz při ověření z GitHub Actions
+vrátil HTTP 403. Web nyní zobrazuje ručně spravovanou tabulku. Upravuje se
+v administraci v **Zápasy → Tabulka soutěže**; odehrané zápasy a body se
+počítají z výher, remíz a proher. Pořadí při shodě bodů se určuje podle skóre
+a nemusí odpovídat oficiálním pravidlům, proto tabulku porovnávejte s Fotbal.cz.
+Ruční data nejsou označena jako ověřená ani jako úspěšná synchronizace.
+
+Ruční volba **sync_standings** ve workflow **Deploy to GitHub Pages** zůstává
+pro pozdější ověření přístupu; dokud zdroj přístup nepovolí, nespouštějte ji.
+Při chybě importu workflow skončí chybou a data i zveřejněný web zůstanou
+beze změny. Běžné nasazení bez této volby synchronizaci nevyžaduje.
 
 Zdroj, sezonu, přesný název soutěže a očekávaný počet týmů lze změnit v
 administraci v **Nastavení → Zdroj tabulky mužů** nebo v
 `src/_data/leagueSyncConfig.json`. Počet 10 vychází ze současných ručních dat
-a před nasazením je nutné jej ověřit na Fotbal.cz. Konfiguraci je třeba při
+a před případným spuštěním je nutné jej ověřit na Fotbal.cz. Konfiguraci je třeba při
 změně soutěže či sezony upravit společně. Dokud nové stažení neprojde,
 zůstává zobrazena poslední úspěšně stažená tabulka včetně její původní sezony.
 Úpravy ruční tabulky v administraci slouží jako záloha před první synchronizací;
 po jejím úspěchu má přednost poslední ověřený snímek.
 
-Přístup k Fotbal.cz i skutečná struktura tabulky z GitHub Actions zatím nejsou
-ověřené. Pokud server vrátí Cloudflare nebo jinou ochranu, synchronizace ji
-neobchází. Při změně struktury stránky může být nutné upravit čtení tabulky
-podle skutečné odpovědi a znovu je otestovat.
+Pro obnovení automatizace nejprve požádejte FAČR nebo OFS o schválený export
+a podmínky jeho použití. Současný skript je určen pro stránku Fotbal.cz, nikoli
+libovolný export, a jeho parser byl testován jen na modelových datech. Nový
+zdroj bude nutné zapojit a před zapnutím plánu ručně ověřit v GitHub Actions
+včetně pořadí, všech týmů, zápasů, skóre a bodů. Ochranu zdroje neobcházejte.
 
 Administrace při problému se zpracováním změny uložení zastaví; zkontrolujte
 chybové hlášení a případně obnovte stránku. Ukazatel **Stav** může uvádět
