@@ -4,7 +4,7 @@ layout: layouts/base.njk
 
 <section class="section news-detail">
   <div class="container">
-    {% set newsAlbum = album | albumBySlug(gallery.albums) %}
+    {% set newsAlbum = album | albumBySlug(galleryComputed.albums) %}
     {% set newsImage = thumbnail or newsAlbum.cover %}
     {% set reportMatch = match | matchBySlug(matchesComputed.played) %}
     <article class="prose">

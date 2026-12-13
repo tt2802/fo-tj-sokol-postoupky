@@ -13,14 +13,27 @@ layout: layouts/page.njk
 
 <section class="section">
   <div class="container">
-    {% set albumsList = gallery.albums | default([]) %}
+    {% set albumsList = galleryComputed.albums | default([]) %}
 
     {% if albumsList | length == 0 %}
       <p class="muted">Zatím tu nejsou žádné fotky. Přidejte alba v administraci v sekci „Data → Galerie".</p>
     {% else %}
+      <div class="content-filters" data-content-filters hidden>
+        <label>Tým
+          <select data-filter-team>
+            <option value="">Všechny týmy</option><option value="club">Celý klub</option><option value="muzi">Muži</option><option value="mladez">Mládež</option><option value="unspecified">Nezařazeno</option>
+          </select>
+        </label>
+        <label>Typ obsahu
+          <select data-filter-type>
+            <option value="">Všechny typy</option><option value="match">Zápasy</option><option value="event">Akce</option><option value="other">Ostatní</option><option value="unspecified">Nezařazeno</option>
+          </select>
+        </label>
+        <p data-filter-empty hidden>Tomuto výběru neodpovídá žádný obsah.</p>
+      </div>
       <div class="grid albums" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;">
         {% for album in albumsList %}
-          <a href="{{ ('/galerie/' ~ album.slug ~ '/') | url }}" class="card-link" style="display:block;color:inherit;text-decoration:none;">
+          <a href="{{ ('/galerie/' ~ album.slug ~ '/') | url }}" class="card-link" data-filter-item data-team="{{ album.team or 'unspecified' }}" data-type="{{ album.contentType or 'unspecified' }}" style="display:block;color:inherit;text-decoration:none;">
             <article class="card" style="cursor: pointer;">
               <div class="card__media" style="--media-aspect: 16 / 9; --media-radius: 0;">
                 {% if album.cover %}
@@ -58,3 +71,4 @@ layout: layouts/page.njk
     {% endif %}
   </div>
 </section>
+<script src="{{ '/assets/js/content-filters.js' | url }}" defer></script>

@@ -1,4 +1,4 @@
-{% macro contactLink(type, value) %}
+{% macro contactLink(type, value, actionLabel) %}
   <a class="card-link contact-link" href="{{ 'tel:' if type == 'phone' else 'mailto:' }}{{ value }}">
     <span class="contact-link__icon" aria-hidden="true">
       {% if type == 'phone' %}
@@ -8,7 +8,7 @@
       {% endif %}
     </span>
     <span class="contact-link__content">
-      <span class="contact-link__label">{{ 'Telefon' if type == 'phone' else 'E-mail' }}</span>
+      <span class="contact-link__label">{{ actionLabel or ('Telefon' if type == 'phone' else 'E-mail') }}</span>
       <span class="contact-link__value">{{ value }}</span>
     </span>
   </a>

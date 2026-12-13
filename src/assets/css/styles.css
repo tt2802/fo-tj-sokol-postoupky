@@ -483,6 +483,14 @@ main .news-detail .prose a:not(#x):hover {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
+.gallery-lightbox__media,
+.gallery-lightbox__media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
 .gallery-lightbox__image {
   width: 100%;
   height: 100%;
@@ -2410,3 +2418,19 @@ body {
   }
 }
 
+.content-filters:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.content-filters label {
+  display: grid;
+  gap: .35rem;
+}
+
+[data-filter-item][hidden] {
+  display: none !important;
+}

@@ -57,9 +57,17 @@ collections:
         time_format: false
         picker_utc: true
       - { label: "Perex", name: "excerpt", widget: "text", required: false, hint: "Kratky uvodni text zobrazeny v prehledu novinek" }
+      - label: "Tým"
+        name: "team"
+        widget: "select"
+        required: false
+        options:
+          - { label: "Celý klub", value: "club" }
+          - { label: "Muži", value: "muzi" }
+          - { label: "Mládež", value: "mladez" }
       - label: "Typ novinky"
         name: "articleType"
-        widget: "select"
+        widget: "news-article-type"
         required: false
         default: "news"
         options:
@@ -68,7 +76,7 @@ collections:
           - { label: "Pozvánka", value: "invitation" }
       - label: "Odehraný zápas pro report"
         name: "match"
-        widget: "relation"
+        widget: "news-report-match"
         collection: "matches"
         file: "played_matches"
         search_fields: ["items.*.home", "items.*.away", "items.*.date"]
@@ -76,9 +84,9 @@ collections:
         value_field: "items.*.slug"
         required: false
         hint: "Po výběru se datum, týmy a výsledek zobrazí v článku. Rozepsaný text se nemění."
-      - { label: "Datum akce pro pozvánku", name: "eventDate", widget: "datetime", format: "YYYY-MM-DD", date_format: "DD.MM.YYYY", time_format: false, required: false }
-      - { label: "Čas akce", name: "eventTime", widget: "string", required: false }
-      - { label: "Místo akce", name: "eventVenue", widget: "string", required: false }
+      - { label: "Datum akce pro pozvánku", name: "eventDate", widget: "news-invitation-date", format: "YYYY-MM-DD", date_format: "DD.MM.YYYY", time_format: false, required: false }
+      - { label: "Čas akce", name: "eventTime", widget: "news-invitation-text", required: false }
+      - { label: "Místo akce", name: "eventVenue", widget: "news-invitation-text", required: false }
       - { label: "Obsah", name: "body", widget: "markdown" }
       - { label: "Náhledový obrázek", name: "thumbnail", widget: "image", required: false, hint: "Fotka zobrazena v přehledu novinek" }
       - label: "Propojené album"
@@ -107,13 +115,13 @@ collections:
         fields:
           - label: "Nadcházející zápasy"
             name: "items"
-            widget: "list"
+            widget: "upcoming-match-list"
             collapsed: true
             summary: "{{fields.date}} · {{fields.home}} vs {{fields.away}} · LIVE: {{fields.liveUrl}}"
             fields:
               - label: "Slug (URL)"
                 name: "slug"
-                widget: "string"
+                widget: "upcoming-match-slug"
                 pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Použij jen malá písmena, čísla a pomlčky (např. 2026-03-10-postoupky-hulin)"]
                 hint: "Pouze malá písmena, čísla a pomlčky. Bez mezer a diakritiky."
                 required: true
@@ -183,13 +191,13 @@ collections:
         fields:
           - label: "Odehrané zápasy"
             name: "items"
-            widget: "list"
+            widget: "played-match-list"
             collapsed: true
             summary: "{{fields.date}} · {{fields.home}} {{fields.homeScore}}:{{fields.awayScore}} {{fields.away}}"
             fields:
               - label: "Slug (URL)"
                 name: "slug"
-                widget: "string"
+                widget: "played-match-slug"
                 pattern: ["^[a-z0-9]+(?:-[a-z0-9]+)*$", "Použij jen malá písmena, čísla a pomlčky (např. 2026-03-10-postoupky-hulin)"]
                 hint: "Pouze malá písmena, čísla a pomlčky. Bez mezer a diakritiky."
                 required: false
@@ -389,7 +397,7 @@ collections:
         fields:
           - label: "Muži"
             name: "men"
-            widget: "list"
+            widget: "roster-list"
             collapsed: true
             summary: "{{fields.number}} · {{fields.name}} ({{fields.position}})"
             fields:
@@ -418,7 +426,7 @@ collections:
             fields:
               - label: "Dorostenci"
                 name: "dorostenci"
-                widget: "list"
+                widget: "roster-list"
                 collapsed: true
                 summary: "{{fields.number}} · {{fields.name}}"
                 fields:
@@ -442,7 +450,7 @@ collections:
 
               - label: "Dorostenkyně D19"
                 name: "dorostenky-d19"
-                widget: "list"
+                widget: "roster-list"
                 collapsed: true
                 summary: "{{fields.number}} · {{fields.name}}"
                 fields:
@@ -466,7 +474,7 @@ collections:
 
               - label: "Starší žáci"
                 name: "starsi-zaci"
-                widget: "list"
+                widget: "roster-list"
                 collapsed: true
                 summary: "{{fields.number}} · {{fields.name}}"
                 fields:
@@ -490,7 +498,7 @@ collections:
 
               - label: "Mladší žáci"
                 name: "mlads-zaci"
-                widget: "list"
+                widget: "roster-list"
                 collapsed: true
                 summary: "{{fields.number}} · {{fields.name}}"
                 fields:
@@ -514,7 +522,7 @@ collections:
 
               - label: "Mladší žáci B"
                 name: "mlads-zaci-b"
-                widget: "list"
+                widget: "roster-list"
                 collapsed: true
                 summary: "{{fields.number}} · {{fields.name}}"
                 fields:
@@ -538,7 +546,7 @@ collections:
 
               - label: "Školička"
                 name: "skolicka"
-                widget: "list"
+                widget: "roster-list"
                 collapsed: true
                 summary: "{{fields.number}} · {{fields.name}}"
                 fields:
@@ -739,15 +747,40 @@ collections:
                 required: true
                 hint: "Datum, kdy se akce konala"
               - { label: "Popis alba", name: "description", widget: "text", required: false, hint: "Krátký popis toho, co je na fotkách" }
+              - label: "Tým"
+                name: "team"
+                widget: "select"
+                required: false
+                options:
+                  - { label: "Celý klub", value: "club" }
+                  - { label: "Muži", value: "muzi" }
+                  - { label: "Mládež", value: "mladez" }
+              - label: "Typ alba"
+                name: "contentType"
+                widget: "select"
+                required: false
+                options:
+                  - { label: "Zápas", value: "match" }
+                  - { label: "Akce", value: "event" }
+                  - { label: "Ostatní", value: "other" }
               - { label: "Adresa alba (slug)", name: "slug", widget: "string", hint: "U nového alba nechte prázdné pro vytvoření adresy podle názvu. U zveřejněného alba adresu neměňte.", required: false }
               - { label: "Úvodní fotka", name: "cover", widget: "image", required: false }
+              - label: "Související odehraný zápas"
+                name: "match"
+                widget: "relation"
+                collection: "matches"
+                file: "played_matches"
+                search_fields: ["items.*.home", "items.*.away", "items.*.date"]
+                display_fields: ["items.*.home", "items.*.away", "items.*.date"]
+                value_field: "items.*.slug"
+                required: false
               - label: "Rychlé přidání více fotek"
                 name: "bulkSelect"
                 widget: "gallery-folder"
                 required: false
                 choose_url: false
                 allow_multiple: true
-                hint: "Označte více fotek a potvrďte výběr. Použijte JPG, PNG nebo WebP; HEIC/HEIF z iPhonu nejprve převeďte na JPG. Velké fotky předem zmenšete."
+                hint: "Vyberte fotografie, upravte jejich pořadí a připravte je do alba. HEIC/HEIF z iPhonu nejprve převeďte na JPG."
                 media_library:
                   config:
                     multiple: true
@@ -775,7 +808,12 @@ collections:
             fields:
               - { label: "Název", name: "name", widget: "string" }
               - { label: "Logo", name: "logo", widget: "image", required: false, hint: "Idealni velikost: 200x100 px" }
-              - { label: "Odkaz", name: "url", widget: "string", required: false, hint: "Webova stranka partnera" }
+              - label: "Odkaz"
+                name: "url"
+                widget: "partner-url"
+                required: false
+                pattern: ["^https?://[^\\s/]+(?:[^\\s]*)$", "Zadejte úplnou adresu začínající http:// nebo https://."]
+                hint: "Úplná adresa stránky partnera; ověřte také, že se stránka otevře."
 
       - name: "contacts"
         label: "Kontakty"
@@ -896,6 +934,11 @@ collections:
                   - { label: "Dorostenky D19", value: "dorostenky-d19" }
               - { label: "Název", name: "name", widget: "string", required: true }
               - { label: "Zkratka", name: "shortName", widget: "string", required: true, hint: "např. U19" }
+              - { label: "Věk dětí", name: "age", widget: "string", required: false }
+              - { label: "Tréninky", name: "training", widget: "text", required: false, hint: "Není-li vyplněno, použijí se tréninky z Kontaktů podle názvu kategorie." }
+              - { label: "Trenér", name: "coach", widget: "string", required: false }
+              - { label: "Telefon trenéra", name: "coachPhone", widget: "string", required: false }
+              - { label: "E-mail trenéra", name: "coachEmail", widget: "string", required: false }
 
 editor:
   preview: false

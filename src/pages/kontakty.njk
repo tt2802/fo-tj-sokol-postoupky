@@ -28,8 +28,8 @@ layout: layouts/page.njk
 
         {% if contactData.mapUrl %}
           <p>
-            <a class="card-link page-text-link" href="{{ contactData.mapUrl }}" target="_blank" rel="noopener noreferrer">
-              Otevřít v mapách ↗
+            <a class="btn" href="{{ contactData.mapUrl }}" target="_blank" rel="noopener noreferrer">
+              Navigovat ↗
             </a>
           </p>
         {% endif %}
@@ -74,10 +74,10 @@ layout: layouts/page.njk
 
               <div class="contact-links">
                 {% if person.phone %}
-                  {{ contactLink('phone', person.phone) }}
+                  {{ contactLink('phone', person.phone, 'Zavolat') }}
                 {% endif %}
                 {% if person.email %}
-                  {{ contactLink('email', person.email) }}
+                  {{ contactLink('email', person.email, 'Napsat') }}
                 {% endif %}
               </div>
             </div>

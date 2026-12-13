@@ -11,7 +11,7 @@ module.exports = function () {
 
   // Slugs of already played matches — exclude from upcoming
   const playedSlugs = new Set(
-    extractArrayPayload(playedMatches, "items").map((m) => m.slug).filter(Boolean)
+    extractArrayPayload(playedMatches, "items").flatMap((m) => [m.slug, m.relatedUpcoming]).filter(Boolean)
   );
 
   const czMonths = [

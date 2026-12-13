@@ -86,8 +86,10 @@ chybové hlášení a případně obnovte stránku. Ukazatel **Stav** může uv�
    - **Titulek** – nadpis články, např. "Frajer vítězství 3:2 nad Hulínem"
    - **Datum** – kdy byl článek napsán
    - **Perex** – krátký úryvek (bude se zobrazovat v seznamu)
+   - **Tým** – pro filtrování vyber celý klub, muže nebo mládež; starší nezařazené články zůstávají dostupné.
    - **Typ novinky** – report, pozvánka nebo běžná novinka
    - **Odehraný zápas** – u reportu zvol zápas pro automatické zobrazení týmů, data a výsledku
+   - U pozvánky vyplň datum, čas a místo akce. Při změně typu zůstává rozepsaný text i vybrané fotky zachované.
    - **Propojené album** – volitelně vyber již uložené album; není-li vybrán vlastní náhledový obrázek, použije se jeho úvodní fotka
    - Osnovu můžeš vložit v editoru obsahu přes **Přidat součástku**
    - **Obsah** – celý text, můžeš používat **Markdown**:
@@ -112,6 +114,10 @@ chybové hlášení a případně obnovte stránku. Ukazatel **Stav** může uv�
    - **Pozice** – vyber: Brankář, Obránce, Záložník, Útočník
    - **Fotka** – klikni na fotku a nahraj z počítače
 4. Klikni **Uložit**
+
+V seznamu hráčů můžeš hledat podle jména nebo čísla a pomocí výběru
+**Přejít na kategorii** přeskočit na jiný tým. Filtr pouze skrývá ostatní
+hráče, nijak je nemaže. Pro mládež případně nejdřív rozbal sekci **Mládež**.
 
 ### Mládež – Dorostenci, Starší žáci, atd.
 
@@ -149,6 +155,27 @@ adresy i po odstranění diakritiky, jinak sestavení webu upozorní na duplicit
 
 4. Klikni **Uložit**
 
+Po zápase můžeš v **Zápasy → Nadcházející zápasy** rozbalit uložený zápas
+a zvolit **Zadat výsledek**. Případné změny nejdřív ulož. V odehraných
+zápasech potvrď **Přidat předvyplněný výsledek**, doplň skóre a záznam ulož.
+Pokud už výsledek existuje, uprav stávající záznam místo vytváření dalšího.
+Nad seznamem nadcházejících zápasů je přehled zápasů po termínu bez výsledku.
+Načtené výsledky nemusí zahrnovat koncepty a neuložené změny v jiných oknech;
+při potížích s načtením je možné přehled zkusit načíst znovu.
+U uloženého odehraného zápasu rozbal jeho položku a zvol **Napsat report**.
+Administrace prověří publikované články a uložené koncepty: existující report
+nabídne k úpravě, jinak připraví novinku s typem Report a vybraným zápasem.
+Před přechodem ulož změny zápasu. Pokud kontrola selže, další report nevytvářej,
+dokud nezkontroluješ existující novinky a koncepty. Kontrola je dostupná
+v přihlášené administraci GitHubu, nikoli přes místní proxy.
+Stejného hráče nelze do sestavy zapsat vícekrát; administrace na duplicitu
+při ukládání upozorní.
+Tlačítko **Převzít poslední sestavu** zkopíruje sestavu z posledního staršího
+zápasu stejného týmu a kategorie. Nejdříve vyplň adresu, tým a datum zápasu;
+převzatou sestavu můžeš dále upravit. Stávající sestavu nahradí až po potvrzení.
+Při sestavení webu se kontrolují také interní odkazy, obrázky a uložené vazby
+mezi reporty, zápasy a alby. Chybná vazba sestavení zastaví s popisem chyby.
+
 > **Tip:** Video URL se automaticky vloží do stránky zápasu a přehraje se odpovídajícím způsobem (YouTube iframe, MP4 video, atd.)
 
 ---
@@ -184,25 +211,40 @@ počet označených zahrnuje i ty, které aktuální filtr skrývá. Přejmenov�
 pouze název ve správci, nikoli název souboru ani jeho adresu. Prázdný název
 vrátí zobrazení původního názvu souboru.
 
+Před mazáním správce prohledá uložený obsah webu a koncepty a vypíše soubory,
+ve kterých našel názvy označených obrázků. Můžeš smazat jen obrázky bez
+nalezeného použití; smazání používaných vyžaduje další potvrzení. Kontrola
+nezahrnuje neuložené změny ani odkazy vytvářené až za běhu webu. Pokud se
+obsah během kontroly změní nebo jej nelze přečíst, mazání se zastaví. V místní
+proxy administraci není tato kontrola dostupná, proto je zde mazání vypnuté.
+
 1. Jdi na: **Data** → **Galerie**
 2. Klikni **Přidat album**
 3. Vyplň:
    - **Název alba** – např. "Meziligový turnaj 2026"
    - **Datum** – kdy byla fotka pořízena
+   - **Tým** a **Typ alba** – volitelné údaje pro filtry v galerii; starší alba zůstanou v části Nezařazeno.
    - **Adresa alba** – u nového alba může zůstat prázdná; při uložení se vytvoří podle názvu. U zveřejněného alba ji neměň.
    - **Úvodní fotka** – hlavní fotka alba
+   - **Související odehraný zápas** – volitelně propojí album s detailem zápasu. Album přiřazené k reportu se na detailu zápasu zobrazí také.
    - **Rychlé přidání více fotek** – v knihovně vyber fotografie a potvrď výběr; jednotlivé fotky lze také přidávat do seznamu **Fotky**
+   - **Přidat fotografie** – vyber více fotek z počítače nebo telefonu. V náhledu je můžeš přesunout, odebrat a označit titulní fotku. Případně zapni zmenšení a klikni **Připravit fotografie**; před uložením vyčkej na dokončení.
    - **Vybrat složku fotek** – na počítači v Chrome nebo Edge vyber celou složku. Fotky z ní i z podsložek se připraví do alba; ostatní soubory se přeskočí. Složky se na webu nevytvoří. Vyčkej na dokončení a pak album ulož.
 4. Ulož koncept a po kontrole jej zveřejni.
 
-Fotky připravené tlačítkem **Vybrat složku fotek** v editoru alba patří
+V **Data → Kategorie mládeže** lze doplnit věk dětí, tréninky a kontakt na
+trenéra. Stejné údaje se zobrazují v kategorii i v náboru. Pokud tréninky
+nevyplníš, použijí se z Kontaktů podle přesného názvu kategorie.
+
+Fotky připravené tlačítky **Přidat fotografie** a **Vybrat složku fotek** v editoru alba patří
 ke konceptu a ve správci **Média** se objeví až po zveřejnění alba. Pokud je
 potřebuješ používat hned i jinde, nahraj je nejprve přes **Média**.
 
-Používej JPG, PNG nebo WebP. Soubory HEIC/HEIF z iPhonu nejprve převeď na
-JPG. Velké fotografie před nahráním zmenši; web originály při nahrání nezmenšuje.
-Na mobilu zatím není ověřen spolehlivý hromadný výběr, případně přidávej fotky
-jednotlivě.
+Používej JPG, PNG nebo WebP. Soubory HEIC/HEIF z iPhonu se při smíšeném výběru
+přeskočí a zobrazí se jejich názvy; pro nahrání je nejprve převeď na JPG.
+Volitelné zmenšení omezuje delší stranu JPG, PNG a WebP na 2000 px; GIF a AVIF
+ponechává beze změny. Pokud jej prohlížeč nepodporuje, zobrazí chybu a fotky
+zůstanou vybrané. Hromadný výběr a zmenšení je ještě potřeba vyzkoušet na iPhonu.
 
 > Fotky se budou zobrazovat na stránce `/galerie/`
 
@@ -215,7 +257,8 @@ jednotlivě.
 3. Vyplň:
    - **Název** – jméno firmy, např. "Stavební firma ABC"
    - **Logo** – logo firmy (nepovinné)
-   - **Odkaz** – www stránka partnera, např. "https://abc.cz"
+   - **Odkaz** – www stránka partnera, např. "https://abc.cz". Tlačítkem
+     **Otevřít a zkontrolovat odkaz** stránku otevři a ověř, že funguje.
 4. Klikni **Uložit**
 
 ---

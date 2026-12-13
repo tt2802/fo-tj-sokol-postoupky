@@ -104,6 +104,21 @@
       .trim();
   }
 
+  function validateLineups(data) {
+    extractItemsPayload(data).forEach(function (match) {
+      var names = Object.create(null);
+      (Array.isArray(match.lineup) ? match.lineup : []).forEach(function (item) {
+        var name = typeof item === "string" ? item : item && item.player;
+        var key = normalizePlayerName(name);
+        if (!key) return;
+        if (names[key]) {
+          throw new Error("Hráč „" + name + "“ je v sestavě zápasu „" + (match.slug || match.home + " – " + match.away) + "“ vícekrát.");
+        }
+        names[key] = true;
+      });
+    });
+  }
+
   function mergePreviousPlayerAliases(previousPlayers, nextRoster) {
     if (!Array.isArray(nextRoster)) return nextRoster;
     var previousRoster = Array.isArray(previousPlayers) ? previousPlayers : [];
@@ -1110,7 +1125,7 @@
 
   var LineupPickerControl = createClass({
     getInitialState: function () {
-      return { players: [], loaded: false, teamLabel: "", customName: "" };
+      return { players: [], loaded: false, teamLabel: "", customName: "", lineupError: "" };
     },
 
     componentDidMount: function () {
@@ -1187,6 +1202,55 @@
       this._setSelected([]);
     },
 
+    handlePreviousLineup: function () {
+      try {
+        var element = document.getElementById(this.props.forID);
+        var scope = element;
+        while (scope && scope !== document.body) {
+          if ((scope.textContent || "").indexOf("Domácí") >= 0 &&
+              (scope.textContent || "").indexOf("Hosté") >= 0) break;
+          scope = scope.parentElement;
+        }
+        var slugInput = scope && findInputNearLabel(scope, "Slug (URL)");
+        var slug = slugInput && String(slugInput.value || "").trim();
+        var entry = this.props.getEntry && this.props.getEntry();
+        var items = entry && entry.getIn(["data", "items"]);
+        var matches = items && items.toJS ? items.toJS() : null;
+        var current = matches && matches.filter(function (match) { return slug && match.slug === slug; });
+        if (!current || current.length !== 1) throw new Error("Zápas musí mít jedinečný slug. Nejprve jej vyplňte nebo uložte.");
+        var match = current[0];
+        var date = normalizeDate(match.date);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !match.team ||
+            (match.team === "mladez" && !match.category)) {
+          throw new Error("Nejprve vyplňte tým, kategorii a datum zápasu.");
+        }
+        var previous = matches.filter(function (candidate) {
+          var candidateDate = normalizeDate(candidate.date);
+          return candidate !== match && candidate.team === match.team &&
+            (match.team !== "mladez" || candidate.category === match.category) &&
+            /^\d{4}-\d{2}-\d{2}$/.test(candidateDate) && candidateDate < date &&
+            Array.isArray(candidate.lineup) && candidate.lineup.length;
+        }).sort(function (a, b) { return normalizeDate(b.date).localeCompare(normalizeDate(a.date)); })[0];
+        if (!previous) throw new Error("Pro tento tým nebyla nalezena starší sestava.");
+        var roster = getPlayersForCategory(match.team, match.category);
+        var names = previous.lineup.map(function (item) {
+          return resolveCurrentPlayerName(typeof item === "string" ? item : item.player, roster);
+        }).filter(Boolean);
+        var seen = Object.create(null);
+        names.forEach(function (name) {
+          var key = normalizePlayerName(name);
+          if (seen[key]) throw new Error("Předchozí sestava obsahuje stejného hráče vícekrát. Nejprve ji opravte.");
+          seen[key] = true;
+        });
+        if (!names.length) throw new Error("Předchozí sestava neobsahuje žádné hráče.");
+        if (this._getSelected().length && !window.confirm("Nahradit současnou sestavu předchozí sestavou?")) return;
+        this._setSelected(names);
+        this.setState({ lineupError: "" });
+      } catch (error) {
+        this.setState({ lineupError: error.message || "Sestavu se nepodařilo převzít." });
+      }
+    },
+
     handleAddCustom: function () {
       var name = (this.state.customName || "").trim();
       if (!name) return;
@@ -1240,6 +1304,9 @@
           style: btnStyle("#fce4ec", "#c62828")
         }, "Zrušit vše")
       ]));
+      parts.push(h("button", { key: "previous", type: "button", onClick: this.handlePreviousLineup },
+        "Převzít poslední sestavu"));
+      if (st.lineupError) parts.push(h("p", { key: "lineupError", role: "alert" }, st.lineupError));
 
       // Player checkboxes grid
       var checkboxes = st.players.map(function (p) {
@@ -1528,6 +1595,7 @@
           plainData = getPlainDataFromUnknownEntry(sourceEntry);
 
           var p = resolveEntryPath(sourceEntry, arg, plainData);
+          if (p.indexOf("played_matches") >= 0) validateLineups(plainData);
 
           if (!immutableMode) {
             // Decap's preSave contract requires an Immutable data map.
@@ -1685,6 +1753,10 @@
 
               var bulkRaw = Array.isArray(albumObj.bulkPhotos) ? albumObj.bulkPhotos : [];
               var bulkSelectRaw = albumObj.bulkSelect;
+              var selectedCover = Array.isArray(bulkSelectRaw) && bulkSelectRaw.find(function (item) {
+                return item && typeof item === "object" && item.galleryCover === true && item.photo;
+              });
+              var cover = selectedCover ? selectedCover.photo : albumObj.cover;
               var bulkPaths = [];
 
               bulkRaw.forEach(function (item) {
@@ -1706,11 +1778,12 @@
                 normalizedPhotos.push({ photo: key });
               });
 
-              var imagePaths = normalizedPhotos.map(function (item) { return item.photo; }).concat([albumObj.cover]);
+              var imagePaths = normalizedPhotos.map(function (item) { return item.photo; }).concat([cover]);
               if (imagePaths.some(function (path) { return /\.hei[cf](?:[?#].*)?$/i.test(String(path || "")); })) {
                 throw new Error("Album obsahuje soubor HEIC/HEIF. Na iPhonu jej převeďte nebo exportujte do JPG a nahrajte znovu.");
               }
               var nextAlbum = Object.assign({}, albumObj, { slug: albumSlug, photos: normalizedPhotos });
+              if (selectedCover) nextAlbum.cover = cover;
               if (Object.prototype.hasOwnProperty.call(nextAlbum, "bulkPhotos")) {
                 delete nextAlbum.bulkPhotos;
               }

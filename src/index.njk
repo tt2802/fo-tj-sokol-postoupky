@@ -38,6 +38,9 @@ hideTitle: true
           {% endif %}
           <span class="home-match-panel__action">{{ matchLinkLabel(matchesComputed.nextMatch) }} →</span>
         </a>
+        {% if matchesComputed.nextMatch.liveUrl %}
+          <a class="card-link home-match-panel__action" href="{{ matchesComputed.nextMatch.liveUrl }}" target="_blank" rel="noopener noreferrer">Sledovat živě ↗</a>
+        {% endif %}
         <a class="home-match-panel__item home-match-panel__link card-link" href="{{ matchUrl(matchesComputed.lastResult) }}">
           <p class="home-match-panel__label">Poslední výsledek</p>
           {% if matchesComputed.lastResult %}
@@ -132,44 +135,6 @@ hideTitle: true
         {% endif %}
       </article>
 
-      <div class="home-updates__matches">
-        <article class="home-update home-update--match">
-          <div class="home-update__top">
-            <h3 class="home-update__label">Nejbližší zápas</h3>
-            {% if matchesComputed.nextMatch %}
-              <span class="home-update__date">{{ matchesComputed.nextMatch._dateStr | czDate }}{% if matchesComputed.nextMatch.time %} · {{ matchesComputed.nextMatch.time }}{% endif %}</span>
-            {% endif %}
-          </div>
-          {% if matchesComputed.nextMatch %}
-            <p class="home-update__teams"><strong>{{ matchesComputed.nextMatch.home }}</strong> <span>vs</span> <strong>{{ matchesComputed.nextMatch.away }}</strong></p>
-            {% if matchesComputed.nextMatch.venue %}<p class="home-update__meta">Místo: {{ matchesComputed.nextMatch.venue }}</p>{% endif %}
-            <div class="home-update__actions">
-              <a class="card-link home-update__link" href="{{ matchUrl(matchesComputed.nextMatch) }}">{{ matchLinkLabel(matchesComputed.nextMatch) }} <span aria-hidden="true">→</span></a>
-              {% if matchesComputed.nextMatch.liveUrl %}<a class="card-link home-update__link" href="{{ matchesComputed.nextMatch.liveUrl }}" target="_blank" rel="noopener noreferrer">Sledovat živě ↗</a>{% endif %}
-            </div>
-          {% else %}
-            <p class="home-update__meta">Zatím nemáme vypsaný žádný další zápas.</p>
-            <a class="card-link home-update__link" href="{{ '/muzi/zapasy/' | url }}">Přejít na zápasy <span aria-hidden="true">→</span></a>
-          {% endif %}
-        </article>
-
-        <article class="home-update home-update--match">
-          <div class="home-update__top">
-            <h3 class="home-update__label">Poslední výsledek</h3>
-            {% if matchesComputed.lastResult %}
-              <span class="home-update__date">{{ matchesComputed.lastResult._dateStr | czDate }}{% if matchesComputed.lastResult.competition %} · {{ matchesComputed.lastResult.competition }}{% endif %}</span>
-            {% endif %}
-          </div>
-          {% if matchesComputed.lastResult %}
-            <p class="home-update__teams"><strong>{{ matchesComputed.lastResult.home }}</strong> <span class="home-update__score">{{ matchesComputed.lastResult.homeScore }} : {{ matchesComputed.lastResult.awayScore }}</span> <strong>{{ matchesComputed.lastResult.away }}</strong></p>
-            {% if matchesComputed.lastResult.venue %}<p class="home-update__meta">Místo: {{ matchesComputed.lastResult.venue }}</p>{% endif %}
-            <a class="card-link home-update__link" href="{{ matchUrl(matchesComputed.lastResult) }}">{{ matchLinkLabel(matchesComputed.lastResult) }} <span aria-hidden="true">→</span></a>
-          {% else %}
-            <p class="home-update__meta">Zatím nemáme zapsaný žádný výsledek.</p>
-            <a class="card-link home-update__link" href="{{ '/muzi/zapasy/' | url }}">Přejít na zápasy <span aria-hidden="true">→</span></a>
-          {% endif %}
-        </article>
-      </div>
     </div>
   </div>
 </section>
@@ -227,6 +192,7 @@ hideTitle: true
           </div>
 
           {# Month grids #}
+          <div id="calGrids">
           {% for m in calendarComputed.months %}
           <table class="cal-table{% if m.active %} is-active{% endif %}"
                  data-cal-grid="{{ m.key }}" data-cal-label="{{ m.label }}">
@@ -257,6 +223,7 @@ hideTitle: true
             </tbody>
           </table>
           {% endfor %}
+          </div>
 
           {# Legend #}
           <div class="cal-legend">
@@ -273,7 +240,7 @@ hideTitle: true
           <div class="cal-sidebar__head" id="calEventsTitle">Akce na následujících 30 dní</div>
           <div id="calEventsList">
           {% for event in calendarComputed.allEvents %}
-            <div class="cal-up cal-up--{{ event.type }}" data-cal-event-date="{{ event.date }}">
+            <div class="cal-up cal-up--{{ event.type }}" data-cal-event-date="{{ event.date }}" data-cal-event-type="{{ event.type }}" data-cal-event-title="{{ event.title }}">
               <div class="cal-up__date">
                 <span class="cal-up__day">{{ event.date | czDateDay }}</span>
                 <span class="cal-up__mon">{{ event.date | czDateMonth }}</span>
@@ -293,20 +260,74 @@ hideTitle: true
 
       <script>
       (function(){
-        var tables=document.querySelectorAll('.cal-table');
+        var grids=document.getElementById('calGrids');
         var navs=document.querySelectorAll('.cal-nav');
         var title=document.getElementById('calTitle');
         var eventTitle=document.getElementById('calEventsTitle');
         var eventItems=document.querySelectorAll('[data-cal-event-date]');
         var emptyMessage=document.getElementById('calEventsEmpty');
-        var days=document.querySelectorAll('[data-cal-date]');
+        var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+        var todayParts={};
+        parts.forEach(function(part){ todayParts[part.type]=part.value; });
+        var today=todayParts.year+'-'+todayParts.month+'-'+todayParts.day;
+        var current=parseDate(today);
+        var monthFormatter=new Intl.DateTimeFormat('cs-CZ',{timeZone:'UTC',month:'long',year:'numeric'});
+        var dayFormatter=new Intl.DateTimeFormat('cs-CZ',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+        var labels=['Po','Út','St','Čt','Pá','So','Ne'];
+        var dates={};
+        eventItems.forEach(function(item){
+          var key=item.getAttribute('data-cal-event-date');
+          (dates[key]||(dates[key]=[])).push(item);
+        });
+        grids.textContent='';
+        for(var offset=0;offset<3;offset++){
+          var month=new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth()+offset,1));
+          var table=document.createElement('table');
+          var label=monthFormatter.format(month);
+          label=label.charAt(0).toUpperCase()+label.slice(1);
+          table.className='cal-table'+(offset===0?' is-active':'');
+          table.setAttribute('data-cal-label',label);
+          var head=document.createElement('thead');
+          var header=document.createElement('tr');
+          labels.forEach(function(text){ var th=document.createElement('th'); th.textContent=text; header.appendChild(th); });
+          head.appendChild(header); table.appendChild(head);
+          var body=document.createElement('tbody');
+          var first=(month.getUTCDay()+6)%7;
+          var count=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+1,0)).getUTCDate();
+          var row;
+          for(var cell=0;cell<Math.ceil((first+count)/7)*7;cell++){
+            if(cell%7===0){ row=document.createElement('tr'); body.appendChild(row); }
+            var td=document.createElement('td');
+            var number=cell-first+1;
+            if(number<1||number>count){ td.className='cal-empty'; row.appendChild(td); continue; }
+            var date=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth(),number));
+            var key=date.toISOString().slice(0,10);
+            var dayEvents=dates[key]||[];
+            td.className='cal-day'+(key===today?' cal-today is-selected':'')+(key<today?' cal-past':'')+(date.getUTCDay()===0||date.getUTCDay()===6?' cal-weekend':'')+(dayEvents.length?' cal-has-ev':'');
+            td.setAttribute('data-cal-date',key);
+            td.setAttribute('role','button');
+            td.setAttribute('tabindex','0');
+            td.setAttribute('aria-label','Zobrazit akce od '+number+'. dne na 30 dní');
+            var numberEl=document.createElement('span'); numberEl.className='cal-num'; numberEl.textContent=number; td.appendChild(numberEl);
+            if(dayEvents.length){
+              td.title=dayEvents.map(function(item){ return item.getAttribute('data-cal-event-title'); }).join('\n');
+              var dots=document.createElement('span'); dots.className='cal-dots';
+              dayEvents.forEach(function(item){ var dot=document.createElement('i'); dot.className='cal-dot cal-dot--'+item.getAttribute('data-cal-event-type'); dots.appendChild(dot); });
+              td.appendChild(dots);
+            }
+            row.appendChild(td);
+          }
+          table.appendChild(body); grids.appendChild(table);
+        }
+        var tables=grids.querySelectorAll('.cal-table');
+        var days=grids.querySelectorAll('[data-cal-date]');
         var cur=0;
-        var dayFormatter=new Intl.DateTimeFormat('cs-CZ',{day:'numeric',month:'long',year:'numeric'});
-        function parseDate(value){ return new Date(value+'T00:00:00'); }
+        title.textContent=tables[0].getAttribute('data-cal-label');
+        function parseDate(value){ return new Date(value+'T00:00:00Z'); }
         function selectDate(value){
           var start=parseDate(value);
           var end=parseDate(value);
-          end.setDate(end.getDate()+30);
+          end.setUTCDate(end.getUTCDate()+30);
           var visible=0;
           eventItems.forEach(function(item){
             var date=parseDate(item.getAttribute('data-cal-event-date'));

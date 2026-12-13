@@ -5,7 +5,8 @@ const path = require("node:path");
 const nunjucks = require("nunjucks");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.njk"), "utf8");
-const section = source.match(/<section class="section home-updates"[\s\S]*?<\/section>/)[0];
+const section = source.match(/<section class="hero">[\s\S]*?<\/section>/)[0] +
+  source.match(/<section class="section home-updates"[\s\S]*?<\/section>/)[0];
 const env = nunjucks.configure(path.join(__dirname, "..", "_includes"), { autoescape: true });
 env.addFilter("url", (value) => `/club${value}`);
 env.addFilter("czDate", (value) => value);
@@ -20,8 +21,10 @@ function render(news, matchesComputed) {
 test("home updates show useful fallbacks when there are no news or matches", () => {
   const html = render([], { nextMatch: null, lastResult: null });
   assert.match(html, /Zatím tu nejsou žádné novinky/);
-  assert.match(html, /Zatím nemáme vypsaný žádný další zápas/);
+  assert.match(html, /Další zápas zatím není vypsaný/);
   assert.match(html, /Zatím nemáme zapsaný žádný výsledek/);
+  assert.equal((html.match(/Nejbližší zápas/g) || []).length, 1);
+  assert.equal((html.match(/Poslední výsledek/g) || []).length, 1);
   assert.match(html, /href="\/club\/muzi\/zapasy\/"/);
   assert.match(html, /href="\/club\/novinky\/"/);
 });

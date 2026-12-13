@@ -9,6 +9,7 @@ layout: layouts/page.njk
   <div class="container">
     <h1>Školička (U8)</h1>
     <p class="muted">Fotbal pro nejmenší – zápasy a hráči.</p>
+    {% for cat in categories.items %}{% if cat.id == "skolicka" %}{% include "partials/youth-category-info.njk" %}{% endif %}{% endfor %}
   </div>
 </section>
 

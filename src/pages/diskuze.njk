@@ -25,6 +25,8 @@ layout: layouts/base.njk
       </div>
 
       <div class="chat-messages" id="chatMessages">
+        <button type="button" id="chatLoadOlder" hidden>Načíst starší zprávy</button>
+        <p id="chatLoadError" role="alert" hidden></p>
         <div class="chat-welcome" id="chatWelcome">
           <div style="font-size: 3rem; color: var(--text-muted);">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 6V3"/><path d="M17 6V3"/></svg>
@@ -74,8 +76,12 @@ layout: layouts/base.njk
   var currentUser = null;
   var unsubscribeMessages = null;
   var CHAT_COLLECTION = 'chatMessages';
+  var messageLimit = 30;
+  var loadingOlder = false;
 
   var messagesEl = document.getElementById('chatMessages');
+  var loadOlderBtn = document.getElementById('chatLoadOlder');
+  var loadErrorEl = document.getElementById('chatLoadError');
   var welcomeEl  = document.getElementById('chatWelcome');
   var inputArea  = document.getElementById('chatInputArea');
   var inputEl    = document.getElementById('chatInput');
@@ -229,12 +235,18 @@ layout: layouts/base.njk
     msgs.forEach(function(m) { m.remove(); });
   }
 
-  function attachMessagesListener() {
+  function attachMessagesListener(preservePosition) {
+    var previousHeight = messagesEl.scrollHeight;
+    var previousTop = messagesEl.scrollTop;
     detachMessagesListener();
     unsubscribeMessages = db.collection(CHAT_COLLECTION)
       .orderBy('createdAt', 'asc')
-      .limitToLast(150)
+      .limitToLast(messageLimit)
       .onSnapshot(function(snap) {
+        loadingOlder = false;
+        loadOlderBtn.disabled = false;
+        loadOlderBtn.hidden = snap.size < messageLimit;
+        loadErrorEl.hidden = true;
         var wa = document.getElementById('chatWelcome');
         if (currentUser && wa) wa.style.display = 'none';
 
@@ -264,8 +276,16 @@ layout: layouts/base.njk
           messagesEl.appendChild(div);
         });
 
-        messagesEl.scrollTop = messagesEl.scrollHeight;
+        messagesEl.scrollTop = preservePosition
+          ? previousTop + messagesEl.scrollHeight - previousHeight
+          : messagesEl.scrollHeight;
+        preservePosition = false;
       }, function(err) {
+        loadingOlder = false;
+        loadOlderBtn.disabled = false;
+        loadErrorEl.textContent = 'Zprávy se nepodařilo načíst. Zkuste to znovu.';
+        loadErrorEl.hidden = false;
+        loadOlderBtn.hidden = false;
         console.error('Firestore onSnapshot error:', err && err.code, err);
         if (err && err.code === 'permission-denied') {
           if (currentUser) {
@@ -279,13 +299,24 @@ layout: layouts/base.njk
   auth.onAuthStateChanged(function(user) {
     currentUser = user;
     if (user) {
+      messageLimit = 30;
       renderSignedIn(user);
       attachMessagesListener();
     } else {
       detachMessagesListener();
       clearRenderedMessages();
+      loadOlderBtn.hidden = true;
+      loadErrorEl.hidden = true;
       renderSignedOut();
     }
+  });
+
+  loadOlderBtn.addEventListener('click', function() {
+    if (!currentUser || loadingOlder) return;
+    loadingOlder = true;
+    loadOlderBtn.disabled = true;
+    if (loadErrorEl.hidden) messageLimit += 30;
+    attachMessagesListener(true);
   });
 
   /* ── Send message ── */

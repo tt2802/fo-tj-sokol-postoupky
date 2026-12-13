@@ -8,7 +8,7 @@
     "cms": "npx netlify-cms-proxy-server --port 8081",
     "convert-match": "node src/scripts/convert-match.js",
     "check:data-sync": "node src/scripts/check-data-sync.js",
-    "lint": "eslint \"src/assets/js/**/*.js\""
+    "lint": "eslint \"src/assets/js/**/*.js\" \"src/admin/*.js\""
   },
   "dependencies": {
     "@11ty/eleventy": "^2.0.1",

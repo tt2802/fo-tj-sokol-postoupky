@@ -12,6 +12,7 @@
     ".sokol-media button{cursor:pointer}.sokol-media button:disabled{opacity:.5;cursor:default}.sokol-media .grid{overflow:auto;flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;align-content:start;gap:10px}",
     ".sokol-media .card{padding:5px;text-align:left;overflow:hidden;overflow-wrap:anywhere}.sokol-media .card[aria-pressed=true]{border:3px solid #6d28d9;padding:3px}",
     ".sokol-media .card img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#eee}.sokol-media .card span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:5px;line-height:1.3}.sokol-media .status{min-height:1.5em;margin:4px 0}.sokol-media .error{color:#b91c1c}",
+    ".sokol-media-review{width:min(700px,90vw);max-height:80vh;border:0;border-radius:12px;padding:20px;font:15px system-ui}.sokol-media-review::backdrop{background:#0009}.sokol-media-review ul{max-height:45vh;overflow:auto;overflow-wrap:anywhere}.sokol-media-review button{font:inherit;margin:4px;padding:8px}",
     "@media(max-width:600px){.sokol-media{width:100vw;height:100dvh;max-height:none;max-width:none;border-radius:0;padding:12px}.sokol-media .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}"
   ].join("");
   document.head.appendChild(style);
@@ -29,9 +30,40 @@
     return node;
   }
 
+  function reviewDeletion(targets, usage, hidden) {
+    return new Promise(function (resolve) {
+      var review = element("dialog", "", { class: "sokol-media-review", "aria-label": "Kontrola použití souborů" });
+      var free = targets.filter(function (file) { return !usage.references[file.path].length; });
+      var used = targets.filter(function (file) { return usage.references[file.path].length; });
+      review.appendChild(element("h2", "Kontrola před smazáním"));
+      review.appendChild(element("p", "Kontrola publikovaného obsahu a konceptů. Označeno " + targets.length +
+        " souborů" + (hidden ? ", z toho " + hidden + " skrytých filtrem" : "") + "."));
+      review.appendChild(element("p", "Kontrolují se uložené odkazy podle názvu souboru; neuložené změny a odkazy vytvářené za běhu nelze prověřit."));
+      review.appendChild(element("p", "Bez nalezeného použití: " + free.length + ". Nalezené odkazy:"));
+      var list = element("ul");
+      used.forEach(function (file) {
+        list.appendChild(element("li", file.name + " — " + usage.references[file.path].join("; ")));
+      });
+      if (!used.length) list.appendChild(element("li", "U označených souborů nebylo nalezeno použití."));
+      review.appendChild(list);
+      function finish(result) { review.close(); review.remove(); resolve(result); }
+      if (free.length) review.appendChild(button("Smazat jen bez nalezeného použití (" + free.length + ")", function () { finish(free); }));
+      if (used.length) review.appendChild(button("Smazat i používané (" + targets.length + ")", function () {
+        if (window.confirm("Opravdu smazat i používané soubory? Jejich odkazy přestanou fungovat.")) finish(targets);
+      }));
+      review.appendChild(button("Zrušit", function () { finish([]); }));
+      review.addEventListener("cancel", function (event) { event.preventDefault(); finish([]); });
+      document.body.appendChild(review);
+      review.showModal();
+    });
+  }
+
   window.CMS.registerMediaLibrary({
     name: "sokol-folders",
     init: function (api) {
+      window.SokolFindReports = async function (slug) {
+        return window.SokolMediaStorage.create(await api.getMediaLibraryContext()).findReports(slug);
+      };
       var dialog = element("dialog", "", { class: "sokol-media", "aria-label": "Média" });
       var header = element("header");
       var folderBar = element("div", "", { class: "toolbar" });
@@ -205,49 +237,25 @@
       var deleteButton = button("Smazat označené", function () {
         var visiblePaths = new Set(visibleFiles().map(function (file) { return file.path; }));
         var hidden = Array.from(selected).filter(function (path) { return !visiblePaths.has(path); }).length;
-        if (!window.confirm("Opravdu smazat " + selected.size + " označených souborů" +
-          (hidden ? " (z toho " + hidden + " skrytých aktuálním filtrem)" : "") +
-          "? Mohou být použity na webu a jejich odkazy přestanou fungovat.")) return;
         run(async function () {
           var targets = files.filter(function (file) { return selected.has(file.path); });
-          if (store.removeBatch) {
-            try {
-              await store.removeBatch(targets, index, revision);
-              selected.clear();
-              var refreshed = await store.readIndex();
-              index = refreshed.index;
-              revision = refreshed.revision;
-              files = await store.listFiles();
-              message("Označené soubory byly smazány.");
-            } catch (error) {
-              throw new Error(error.message + " Před opakováním obnovte správce médií a ověřte, které soubory zůstaly.");
-            }
-            return;
-          }
-          var assignments = Object.assign({}, index.files);
-          var names = Object.assign({}, index.names);
-          var removed = 0;
-          var removalError;
+          message("Kontroluji použití souborů v obsahu a konceptech…");
+          var usage = await store.findUsage(targets, function (progress) {
+            message("Kontroluji použití: " + progress);
+          });
+          targets = await reviewDeletion(targets, usage, hidden);
+          if (!targets.length) { message("Mazání bylo zrušeno."); return; }
           try {
-            for (var i = 0; i < targets.length; i++) {
-              await store.remove(targets[i]);
-              selected.delete(targets[i].path);
-              delete assignments[targets[i].path];
-              delete names[targets[i].path];
-              removed++;
-            }
-          } catch (error) {
-            removalError = error;
-          }
-          try {
-            if (removed) await save({ folders: index.folders.slice(), files: assignments, names: names });
-          } catch (error) {
-            throw new Error("Smazáno " + removed + " souborů, ale nepodařilo se aktualizovat složky: " + error.message);
-          } finally {
+            await store.removeBatch(targets, index, revision, usage);
+            targets.forEach(function (file) { selected.delete(file.path); });
+            var refreshed = await store.readIndex();
+            index = refreshed.index;
+            revision = refreshed.revision;
             files = await store.listFiles();
+            message("Smazáno " + targets.length + " souborů.");
+          } catch (error) {
+            throw new Error(error.message + " Před opakováním obnovte správce médií a ověřte, které soubory zůstaly.");
           }
-          if (removalError) throw new Error("Smazáno " + removed + " z " + targets.length + " souborů: " + removalError.message);
-          message("Označené soubory byly smazány.");
         });
       });
 
@@ -305,18 +313,19 @@
         var incoming = Array.from(event.target.files || []);
         event.target.value = "";
         if (!incoming.length) return;
-        if (incoming.some(function (file) { return /\.(heic|heif)$/i.test(file.name); })) {
-          message("Složka obsahuje HEIC/HEIF. Převeďte fotky na JPG a zkuste to znovu.", true); return;
-        }
+        var unsupported = incoming.filter(function (file) { return /\.(heic|heif)$/i.test(file.name); });
+        var skippedHeic = unsupported.length
+          ? " Přeskočeny HEIC/HEIF: " + unsupported.map(function (file) { return file.name; }).join(", ") + ". Převeďte je na JPG."
+          : "";
         var images = incoming.filter(function (file) { return /\.(jpe?g|png|gif|webp|avif)$/i.test(file.name); });
-        if (!images.length) { message("Nebyly nalezeny podporované obrázky.", true); return; }
+        if (!images.length) { message("Nebyly nalezeny podporované obrázky." + skippedHeic, true); return; }
         var names = new Set(files.map(function (file) { return file.name.toLowerCase(); }));
         for (var i = 0; i < images.length; i++) {
           var name = images[i].name;
           if (/[\\/\u0000-\u001f]/.test(name) || name === "." || name === ".." || names.has(name.toLowerCase())) {
-            message("Neplatný nebo již existující název: " + name + ". Přejmenujte soubor.", true); return;
+            message("Neplatný nebo již existující název: " + name + ". Přejmenujte soubor." + skippedHeic, true); return;
           }
-          if (images[i].size > 100 * 1024 * 1024) { message("Soubor " + name + " je příliš velký. Zmenšete jej.", true); return; }
+          if (images[i].size > 100 * 1024 * 1024) { message("Soubor " + name + " je příliš velký. Zmenšete jej." + skippedHeic, true); return; }
           names.add(name.toLowerCase());
         }
         run(async function () {
@@ -346,13 +355,13 @@
             }
             files = await store.listFiles();
             message("Nahráno " + uploaded + " obrázků. Jejich náhled na webu může být dostupný až po dokončení nasazení." +
-              (incoming.length > images.length ? " Ostatní soubory byly přeskočeny." : ""));
+              (incoming.length > images.length ? " Ostatní soubory byly přeskočeny." : "") + skippedHeic);
           } catch (error) {
             files = await store.listFiles();
             if (store.uploadBatch && !uploaded) {
-              throw new Error(error.message + " Nahrání se nepodařilo potvrdit; před opakováním obnovte správce médií.");
+              throw new Error(error.message + " Nahrání se nepodařilo potvrdit; před opakováním obnovte správce médií." + skippedHeic);
             }
-            throw new Error(error.message + " Nahráno " + uploaded + " z " + images.length + "; případně zůstaly nezařazené.");
+            throw new Error(error.message + " Nahráno " + uploaded + " z " + images.length + "; případně zůstaly nezařazené." + skippedHeic);
           }
         });
       }

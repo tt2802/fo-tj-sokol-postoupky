@@ -1,6 +1,82 @@
 (function () {
   if (!window.CMS || !window.createClass || !window.h) return;
 
+  var selectWidget = window.CMS.getWidget("select");
+  if (!selectWidget || !selectWidget.control) throw new Error("Editor novinek vyžaduje výběrový widget Decapu.");
+  var ArticleTypeControl = window.createClass({
+    componentDidMount: function () {
+      if (!/^#\/collections\/news\/new(?:[/?]|$)/.test(window.location.hash)) return;
+      this.prefillTimer = window.setTimeout(this.prefillReport, 0);
+    },
+    componentWillUnmount: function () { window.clearTimeout(this.prefillTimer); },
+    prefillReport: function () {
+      try {
+        var raw = window.sessionStorage.getItem("sokol-pending-match-report");
+        if (!raw) return;
+        var pending = JSON.parse(raw);
+        var editor = window.CMS.editor;
+        var current = editor && editor.getCurrentEntry();
+        if (!pending.match || typeof pending.match !== "string" || !current || current.collection !== "news" || !current.newRecord) {
+          throw new Error("Nelze ověřit nový report.");
+        }
+        if (current.data.match || current.data.body || current.data.title) {
+          throw new Error("Rozepsaná novinka již obsahuje údaje; předvyplnění bylo zastaveno.");
+        }
+        window.sessionStorage.removeItem("sokol-pending-match-report");
+        var result = editor.applyFieldPatch([
+          { path: "articleType", value: "report" },
+          { path: "match", value: pending.match }
+        ]);
+        if (result.rejected.length) throw new Error("Pole reportu nelze vyplnit: " + result.rejected.map(function (item) { return item.path + " (" + item.reason + ")"; }).join(", "));
+        this.notify("report");
+      } catch (error) {
+        console.error("Příprava reportu:", error);
+        window.alert("Report se nepodařilo předvyplnit: " + error.message + " Zkontrolujte typ a zápas ručně.");
+      }
+    },
+    componentDidUpdate: function (previous) {
+      if (previous.value !== this.props.value) this.notify(this.props.value);
+    },
+    notify: function (value) {
+      window.dispatchEvent(new CustomEvent("sokol-news-type", { detail: value || "news" }));
+    },
+    render: function () {
+      var self = this;
+      return window.h(selectWidget.control, Object.assign({}, this.props, {
+        onChange: function (value) {
+          self.props.onChange(value);
+          self.notify(value);
+        }
+      }));
+    }
+  });
+  window.CMS.registerWidget("news-article-type", ArticleTypeControl, selectWidget.preview, selectWidget.schema);
+
+  [
+    { name: "news-report-match", widget: "relation", articleType: "report" },
+    { name: "news-invitation-date", widget: "datetime", articleType: "invitation" },
+    { name: "news-invitation-text", widget: "string", articleType: "invitation" }
+  ].forEach(function (definition) {
+    var widget = window.CMS.getWidget(definition.widget);
+    if (!widget || !widget.control) throw new Error("Editor novinek vyžaduje widget " + definition.widget + ".");
+    var ConditionalControl = window.createClass({
+      getInitialState: function () {
+        var entry = this.props.entry;
+        return { type: entry && entry.getIn && entry.getIn(["data", "articleType"]) || "news" };
+      },
+      componentDidMount: function () { window.addEventListener("sokol-news-type", this.onTypeChange); },
+      componentWillUnmount: function () { window.removeEventListener("sokol-news-type", this.onTypeChange); },
+      onTypeChange: function (event) { this.setState({ type: event.detail }); },
+      render: function () {
+        if (this.state.type !== definition.articleType) return window.h("span", { "data-news-field-hidden": "" });
+        if (definition.name !== "news-report-match" || !this.props.value) return window.h(widget.control, this.props);
+        return window.h("div", null, window.h(widget.control, this.props),
+          window.h("small", null, "Vybraný zápas: " + this.props.value));
+      }
+    });
+    window.CMS.registerWidget(definition.name, ConditionalControl, widget.preview, widget.schema);
+  });
+
   var outlines = [
     { id: "club-report", label: "Osnova: Report ze zápasu", text: "## Průběh zápasu\n\n\n## Hodnocení\n\n" },
     { id: "club-invitation", label: "Osnova: Pozvánka", text: "## Na co se můžete těšit\n\n\n## Důležité informace\n\n" },

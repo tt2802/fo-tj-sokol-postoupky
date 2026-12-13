@@ -61,9 +61,18 @@ function videoKind(url) {
 }
 
 module.exports = function (eleventyConfig) {
+  eleventyConfig.on("eleventy.after", ({ results, dir, runMode, outputMode }) => {
+    if (runMode !== "build" || outputMode !== "fs") return;
+    require("./src/scripts/check-site.js").checkSite(results, {
+      outputDir: dir.output,
+      siteUrl: require("./src/_data/site.json").url,
+      pathPrefix: process.env.ELEVENTY_PATH_PREFIX || "/"
+    });
+  });
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
   eleventyConfig.addPassthroughCopy({ "node_modules/immutable/dist/immutable.min.js": "admin/vendor/immutable.min.js" });
+  eleventyConfig.addPassthroughCopy({ "node_modules/js-yaml/dist/js-yaml.min.js": "admin/vendor/js-yaml.min.js" });
   eleventyConfig.addPassthroughCopy({ "src/CNAME": "CNAME" });
   eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
   eleventyConfig.addPassthroughCopy({ "src/_data/upcoming_matches.json": "_data/upcoming_matches.json" });

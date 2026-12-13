@@ -26,6 +26,7 @@ permalink: /admin/index.html
 
       html { box-sizing: border-box; }
       *, *::before, *::after { box-sizing: inherit; }
+      [aria-label$=" field"]:has([data-news-field-hidden]) { display: none; }
 
       html,
       body,
@@ -658,6 +659,7 @@ permalink: /admin/index.html
     <script>window.CMS_MANUAL_INIT = true;</script>
     <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
     <script src="./vendor/immutable.min.js"></script>
+    <script src="./vendor/js-yaml.min.js"></script>
     <script>
       if (!window.CMS || !window.Immutable) {
         var adminError = document.createElement("p");
@@ -667,11 +669,14 @@ permalink: /admin/index.html
         document.body.appendChild(adminError);
       }
     </script>
-    <script src="./news-editor.js"></script>
-    <script src="./gallery-folder.js?v=20261212-4"></script>
-    <script src="./media-folders-storage.js?v=20261212-3"></script>
-    <script src="./media-folders.js?v=20261212-5"></script>
-    <script src="./autofill-plugin.js?v=20261212-2" data-league-source="{{ leagueTableComputed.sourceUrl | escape }}"></script>
+    <script src="./news-editor.js?v=20261213-1"></script>
+    <script src="./gallery-folder.js?v=20261212-7"></script>
+    <script src="./match-actions.js?v=20261213-1"></script>
+    <script src="./partner-editor.js?v=20261212-1"></script>
+    <script src="./roster-editor.js?v=20261212-1"></script>
+    <script src="./media-folders-storage.js?v=20261213-1"></script>
+    <script src="./media-folders.js?v=20261213-1"></script>
+    <script src="./autofill-plugin.js?v=20261212-4" data-league-source="{{ leagueTableComputed.sourceUrl | escape }}"></script>
 
     <script>
     (function () {

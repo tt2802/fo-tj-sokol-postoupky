@@ -37,8 +37,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Test standings, admin saves, news editor and theme
-        run: node --test src/scripts/test-league-sync.js src/scripts/test-admin-save.js src/scripts/test-news-editor.js src/scripts/test-gallery-folder.js src/scripts/test-media-folders.js src/scripts/test-theme.js
+      - name: Run all tests
+        run: node --test src/scripts/test-*.js
 
       - name: Synchronize official men's standings
         if: github.event_name == 'workflow_dispatch' && inputs.sync_standings
@@ -62,7 +62,7 @@ jobs:
       - name: Validate admin/data sync integrity
         run: npm run check:data-sync
       - name: Lint JavaScript
-        run: npm run lint || echo "Lint warnings/errors ignored in CI"
+        run: npm run lint
 
       - name: Debug files
         run: ls -la

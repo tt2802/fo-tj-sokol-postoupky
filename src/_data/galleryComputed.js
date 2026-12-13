@@ -36,7 +36,7 @@ function normalizeGalleryShape(input) {
 
 try {
 	if (!fs.existsSync(filePath)) {
-		console.warn('[gallery.js] Soubor gallery.yml neexistuje, používám prázdný seznam alb.');
+		console.warn('[galleryComputed.js] Soubor gallery.yml neexistuje, používám prázdný seznam alb.');
 		module.exports = { albums: [] };
 		return;
 	}
@@ -45,6 +45,6 @@ try {
 	const parsed = yaml.load(raw);
 	module.exports = normalizeGalleryShape(parsed);
 } catch (error) {
-	console.warn('[gallery.js] Nepodařilo se načíst gallery.yml, používám prázdný seznam alb.', error && error.message ? error.message : error);
+	console.warn('[galleryComputed.js] Nepodařilo se načíst gallery.yml, používám prázdný seznam alb.', error && error.message ? error.message : error);
 	module.exports = { albums: [] };
 }

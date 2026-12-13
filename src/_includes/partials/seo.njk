@@ -28,7 +28,7 @@
 <meta property="og:description" content="{{ ogDescription or description }}">
 {% endif %}
 
-{% set linkedAlbum = album | albumBySlug(gallery.albums) %}
+{% set linkedAlbum = album | albumBySlug(galleryComputed.albums) %}
 {% set shareImage = ogImage or thumbnail or linkedAlbum.cover or site.ogImage %}
 {% if shareImage %}
   {% if shareImage.startsWith("http://") or shareImage.startsWith("https://") %}

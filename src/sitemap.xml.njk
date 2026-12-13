@@ -5,8 +5,17 @@ eleventyExcludeFromCollections: true
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {% for item in collections.all %}
-  {% if item.url and item.url != "/sitemap.xml" %}
-  <url><loc>{{ site.url }}{{ item.url }}</loc></url>
+  {% if item.url and item.url != "/sitemap.xml" and item.url != "/admin/" and not item.url.startsWith("/admin/") %}
+  <url><loc>{{ site.url }}{{ item.url | url }}</loc></url>
+  {% endif %}
+{% endfor %}
+{% for match in matchesArray %}
+  {% if match.slug and match.team == "muzi" %}
+  {% set matchUrl = "/muzi/zapasy/" + match.slug + "/" %}
+  <url><loc>{{ site.url }}{{ matchUrl | url }}</loc></url>
+  {% elif match.slug and match.team == "mladez" and match.category %}
+  {% set matchUrl = "/mladez/" + match.category + "/zapasy/" + match.slug + "/" %}
+  <url><loc>{{ site.url }}{{ matchUrl | url }}</loc></url>
   {% endif %}
 {% endfor %}
 </urlset>

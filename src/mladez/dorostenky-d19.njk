@@ -9,6 +9,7 @@ layout: layouts/page.njk
   <div class="container">
     <h1>Dorostenkyně (D19)</h1>
     <p class="muted">Zápasy a soupiska dorostenek kategorie D19.</p>
+    {% for cat in categories.items %}{% if cat.id == "dorostenky-d19" %}{% include "partials/youth-category-info.njk" %}{% endif %}{% endfor %}
   </div>
 </section>
 

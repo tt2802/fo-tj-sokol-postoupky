@@ -1,0 +1,24 @@
+{% from "partials/contact-link.njk" import contactLink %}
+<div class="contact-summary">
+  <h2>{{ cat.name }}{% if cat.shortName %} · {{ cat.shortName }}{% endif %}</h2>
+  <p><strong>Věk:</strong> {{ cat.age or "Upřesníme" }}</p>
+  <p><strong>Tréninky:</strong>
+    {% if cat.training %}
+      {{ cat.training }}
+    {% else %}
+      {% set foundTraining = false %}
+      {% for training in contacts.trainings %}
+        {% if training.team == cat.name %}
+          {% set foundTraining = true %}
+          {{ training.day }} {{ training.time }}{% if training.place %} · {{ training.place }}{% endif %}{% if not loop.last %}<br>{% endif %}
+        {% endif %}
+      {% endfor %}
+      {% if not foundTraining %}Upřesníme{% endif %}
+    {% endif %}
+  </p>
+  <p><strong>Trenér:</strong> {{ cat.coach or "Upřesníme" }}</p>
+  <div class="contact-links">
+    {% if cat.coachPhone %}{{ contactLink('phone', cat.coachPhone) }}{% endif %}
+    {% if cat.coachEmail %}{{ contactLink('email', cat.coachEmail) }}{% endif %}
+  </div>
+</div>

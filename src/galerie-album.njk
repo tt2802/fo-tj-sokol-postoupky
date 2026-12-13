@@ -1,7 +1,7 @@
 ---
 layout: layouts/page.njk
 pagination:
-  data: gallery.albums
+  data: galleryComputed.albums
   size: 1
   alias: album
 permalink: "/galerie/{{ album.slug }}/index.html"
@@ -54,14 +54,7 @@ eleventyComputed:
                 {% endif %}
 
                 <button type="button" class="gallery-viewer__expand" data-gallery-open aria-label="Zvětšit fotku">
-                  <img
-                    class="gallery-viewer__image"
-                    data-gallery-main
-                    src="{{ firstSrc | url }}"
-                    alt="{{ firstAlt }}"
-                    loading="eager"
-                    decoding="async"
-                  >
+                  <span data-gallery-main>{% image firstSrc, firstAlt, "(max-width: 800px) 100vw, 800px", "gallery-viewer__image" %}</span>
                   <span class="gallery-viewer__expand-badge">Zvětšit</span>
                 </button>
 
@@ -92,7 +85,6 @@ eleventyComputed:
                   class="gallery-viewer__thumb{% if loop.first %} is-active{% endif %}"
                   data-gallery-thumb
                   data-index="{{ loop.index0 }}"
-                  data-src="{{ photoSrc | url }}"
                   data-alt="{{ photoAlt }}"
                   data-caption="{{ photoCaption }}"
                   aria-label="{{ photoAlt }}"
@@ -120,7 +112,7 @@ eleventyComputed:
     <button type="button" class="gallery-lightbox__close" data-gallery-close aria-label="Zavřít">×</button>
     <button type="button" class="gallery-lightbox__nav gallery-lightbox__nav--prev" data-gallery-lightbox-nav="prev" aria-label="Předchozí fotka">‹</button>
     <figure class="gallery-lightbox__figure">
-      <img class="gallery-lightbox__image" data-gallery-lightbox-image src="" alt="">
+      <span class="gallery-lightbox__media" data-gallery-lightbox-image></span>
       <figcaption class="gallery-lightbox__caption">
         <strong>{{ album.title }}</strong>
         <span data-gallery-lightbox-caption></span>
@@ -154,7 +146,7 @@ eleventyComputed:
   var closeBtns = lightbox ? Array.prototype.slice.call(lightbox.querySelectorAll('[data-gallery-close]')) : [];
   var items = thumbButtons.map(function(btn) {
     return {
-      src: btn.getAttribute('data-src') || '',
+      picture: btn.querySelector('.gallery-viewer__thumb-media picture, .gallery-viewer__thumb-media img'),
       alt: btn.getAttribute('data-alt') || '',
       caption: btn.getAttribute('data-caption') || ''
     };
@@ -162,19 +154,32 @@ eleventyComputed:
   var index = 0;
   var lightboxOpen = false;
 
+  function showImage(target, item, imageClass, sizes) {
+    if (!target || !item.picture) return;
+    var copy = item.picture.cloneNode(true);
+    var img = copy.tagName.toLowerCase() === 'img' ? copy : copy.querySelector('img');
+    if (!img) return;
+    img.className = imageClass;
+    img.alt = item.alt;
+    img.loading = 'eager';
+    img.sizes = sizes;
+    if (copy.tagName.toLowerCase() === 'picture') {
+      Array.prototype.forEach.call(copy.querySelectorAll('source'), function(source) { source.sizes = sizes; });
+    }
+    target.replaceChildren(copy);
+  }
+
   function setActive(nextIndex, focusThumb) {
     if (!items.length) return;
     index = (nextIndex + items.length) % items.length;
     var item = items[index];
 
-    mainImage.src = item.src;
-    mainImage.alt = item.alt;
+    showImage(mainImage, item, 'gallery-viewer__image', '(max-width: 800px) 100vw, 800px');
     captionEl.textContent = item.caption || item.alt;
     counterEl.textContent = (index + 1) + ' / ' + items.length;
 
     if (lightboxOpen && lightboxImage) {
-      lightboxImage.src = item.src;
-      lightboxImage.alt = item.alt;
+      showImage(lightboxImage, item, 'gallery-lightbox__image', '(max-width: 1200px) 100vw, 1200px');
       if (lightboxCaption) lightboxCaption.textContent = item.caption || item.alt;
       if (lightboxCounter) lightboxCounter.textContent = (index + 1) + ' / ' + items.length;
     }
@@ -200,8 +205,7 @@ eleventyComputed:
     document.body.classList.add('is-lightbox-open');
     lightboxOpen = true;
     if (lightboxImage) {
-      lightboxImage.src = item.src;
-      lightboxImage.alt = item.alt;
+      showImage(lightboxImage, item, 'gallery-lightbox__image', '(max-width: 1200px) 100vw, 1200px');
     }
     if (lightboxCaption) lightboxCaption.textContent = item.caption || item.alt;
     if (lightboxCounter) lightboxCounter.textContent = (index + 1) + ' / ' + items.length;

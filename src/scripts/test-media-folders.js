@@ -7,7 +7,7 @@ const { TextEncoder, TextDecoder } = require("node:util");
 
 function setup(fetch) {
   const context = {
-    fetch, TextEncoder, TextDecoder, Uint8Array, Set,
+    fetch, TextEncoder, TextDecoder, Uint8Array, Set, jsyaml: require("js-yaml"),
     atob: text => Buffer.from(text, "base64").toString("binary"),
     btoa: text => Buffer.from(text, "binary").toString("base64"),
     FileReader: class {
@@ -21,6 +21,72 @@ function setup(fetch) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "admin", "media-folders-storage.js"), "utf8"), context);
   return context.SokolMediaStorage;
 }
+
+test("report lookup finds published and draft articles and rejects incomplete trees", async () => {
+  let truncated = false;
+  const contents = {
+    published: "---\ntitle: Publikovaný\nmatch: zapas\n---\nText",
+    draft: "---\ntitle: Koncept\nmatch: 'zapas'\n---\nText",
+    other: "---\ntitle: Jiný\nmatch: jiny\n---\nText"
+  };
+  const file = (slug, sha) => ({ path: `src/news/${slug}.md`, type: "blob", mode: "100644", sha, size: 100 });
+  const api = setup(async url => {
+    if (url.endsWith("/git/ref/heads/main")) return response({ object: { sha: "main" } });
+    if (url.includes("/git/matching-refs/heads/cms/")) return response([
+      { ref: "refs/heads/cms/news/draft-report", object: { sha: "draft-commit" } }
+    ]);
+    if (url.includes("/git/commits/")) return response({ tree: { sha: url.endsWith("main") ? "main-tree" : "draft-tree" } });
+    if (url.includes("/git/trees/")) return response({ truncated, tree: url.includes("main-tree")
+      ? [file("published-report", "published"), file("other", "other"),
+        { path: "src/news/news.json", type: "blob", mode: "100644", sha: "metadata", size: 20 }]
+      : [file("published-report", "published"), file("draft-report", "draft"), file("other", "other")] });
+    const blob = url.split("/").pop();
+    return response({ encoding: "base64", content: Buffer.from(contents[blob]).toString("base64") });
+  });
+  const store = api.create({ backendName: "github", token: "token", backendConfig: { repo: "owner/repo" } });
+  const reports = await store.findReports("zapas");
+  assert.deepEqual(JSON.parse(JSON.stringify(reports)), [
+    { slug: "published-report", title: "Publikovaný", draft: false },
+    { slug: "draft-report", title: "Koncept", draft: true }
+  ]);
+  truncated = true;
+  await assert.rejects(store.findReports("zapas"), /neúplný/);
+  truncated = false;
+  contents.draft = "---\ntitle: [neplatný\nmatch: zapas\n---\nText";
+  await assert.rejects(store.findReports("zapas"), /unexpected|expected|end|flow/i);
+  const proxy = api.create({ backendName: "proxy", backendConfig: {} });
+  await assert.rejects(proxy.findReports("zapas"), /proxy/);
+});
+
+test("report lookup paginates all draft branches before claiming no duplicate exists", async () => {
+  const pages = [];
+  const api = setup(async url => {
+    if (url.endsWith("/git/ref/heads/main")) return response({ object: { sha: "main" } });
+    if (url.includes("/git/matching-refs/heads/cms/")) {
+      const page = Number(new URL(url).searchParams.get("page"));
+      pages.push(page);
+      return response(page === 1
+        ? Array.from({ length: 100 }, (_, index) => ({
+          ref: "refs/heads/cms/news/draft-" + index, object: { sha: "empty" }
+        }))
+        : [{ ref: "refs/heads/cms/news/last-draft", object: { sha: "last" } }]);
+    }
+    if (url.includes("/git/commits/")) return response({ tree: { sha: url.endsWith("/last") ? "last-tree" : "empty-tree" } });
+    if (url.includes("/git/trees/")) return response({
+      truncated: false,
+      tree: url.includes("/last-tree?")
+        ? [{ path: "src/news/last-draft.md", type: "blob", mode: "100644", sha: "report", size: 80 }]
+        : []
+    });
+    return response({ encoding: "base64", content: Buffer.from("---\ntitle: Pozdní koncept\nmatch: zapas\n---\nText").toString("base64") });
+  });
+  const store = api.create({ backendName: "github", token: "token", backendConfig: { repo: "owner/repo" } });
+  const reports = await store.findReports("zapas");
+  assert.deepEqual(pages, [1, 2]);
+  assert.deepEqual(JSON.parse(JSON.stringify(reports)), [
+    { slug: "last-draft", title: "Pozdní koncept", draft: true }
+  ]);
+});
 
 function response(data, status = 200) {
   return { ok: status < 400, status, statusText: "test", json: async () => data };
@@ -188,6 +254,7 @@ test("bulk deletion removes selected files and their metadata in one commit", as
   const api = setup(async (url, options) => {
     calls.push({ url, method: options.method || "GET", body: options.body && JSON.parse(options.body) });
     if (url.includes("/git/ref/heads/")) return response({ object: { sha: "head" } });
+    if (url.includes("/git/matching-refs/")) return response([]);
     if (url.includes("/contents/src/_data/")) return response({ sha: "revision" });
     if (url.includes("/contents/src/assets/")) return response(paths.map((path, i) => ({ path, type: "file", sha: "sha-" + i })));
     if (url.endsWith("/git/blobs")) return response({ sha: "metadata" });
@@ -199,7 +266,7 @@ test("bulk deletion removes selected files and their metadata in one commit", as
   });
   const store = api.create({ backendName: "github", token: "token", backendConfig: { repo: "owner/repo" } });
   const index = { folders: ["Album"], files: { [paths[0]]: "Album", [paths[1]]: "Album" }, names: { [paths[0]]: "První", [paths[1]]: "Druhý" } };
-  await store.removeBatch([{ path: paths[0], name: "one.jpg", sha: "sha-0" }], index, "revision");
+  await store.removeBatch([{ path: paths[0], name: "one.jpg", sha: "sha-0" }], index, "revision", { head: "head", drafts: [] });
   const tree = calls.find(call => call.url.endsWith("/git/trees")).body.tree;
   assert.equal(tree[0].path, paths[0]);
   assert.equal(tree[0].sha, null);
@@ -216,10 +283,72 @@ test("bulk deletion stops when a selected file changed", async () => {
   const api = setup(async url => {
     calls.push(url);
     if (url.includes("/git/ref/heads/")) return response({ object: { sha: "head" } });
+    if (url.includes("/git/matching-refs/")) return response([]);
     if (url.includes("/contents/src/_data/")) return response({ sha: "revision" });
     return response([{ path: "src/assets/img/uploads/one.jpg", type: "file", sha: "new" }]);
   });
   const store = api.create({ backendName: "github", token: "token", backendConfig: { repo: "owner/repo" } });
-  await assert.rejects(store.removeBatch([{ path: "src/assets/img/uploads/one.jpg", name: "one.jpg", sha: "old" }], { folders: [], files: {} }, "revision"), /mezitím změnil/);
-  assert.equal(calls.length, 3);
+  await assert.rejects(store.removeBatch([{ path: "src/assets/img/uploads/one.jpg", name: "one.jpg", sha: "old" }], { folders: [], files: {} }, "revision", { head: "head", drafts: [] }), /mezitím změnil/);
+  assert.equal(calls.length, 4);
+});
+
+test("usage scan finds encoded references in published content and drafts but leaves unused files free", async () => {
+  const content = {
+    published: '![foto](/assets/img/uploads/z%C3%A1pas%20%281%29.jpg)',
+    draft: '{"cover":"/assets/img/uploads/z\\u00e1pas (1).jpg"}',
+    unrelated: "Jiný článek"
+  };
+  const api = setup(async url => {
+    if (url.includes("/git/ref/heads/")) return response({ object: { sha: "head" } });
+    if (url.includes("/git/matching-refs/")) return response([{ ref: "refs/heads/cms/news/draft", object: { sha: "draft-head" } }]);
+    if (url.endsWith("/git/commits/head")) return response({ tree: { sha: "main-tree" } });
+    if (url.endsWith("/git/commits/draft-head")) return response({ tree: { sha: "draft-tree" } });
+    if (url.includes("/git/trees/")) {
+      const draft = url.includes("draft-tree");
+      return response({ truncated: false, tree: [
+        { type: "blob", path: draft ? "src/news/draft.md" : "src/news/report.md", sha: draft ? "draft" : "published", size: 100 },
+        { type: "blob", path: "src/_data/gallery.yml", sha: "unrelated", size: 20 }
+      ] });
+    }
+    const blob = url.split("/").pop();
+    if (content[blob]) return response({ encoding: "base64", content: Buffer.from(content[blob]).toString("base64") });
+    throw new Error("Unexpected request: " + url);
+  });
+  const store = api.create({ backendName: "github", token: "token", backendConfig: { repo: "owner/repo" } });
+  const targets = [
+    { path: "src/assets/img/uploads/zápas (1).jpg", name: "zápas (1).jpg" },
+    { path: "src/assets/img/uploads/unused.jpg", name: "unused.jpg" }
+  ];
+  const result = await store.findUsage(targets, () => {});
+  assert.equal(result.references[targets[0].path].length, 2);
+  assert.match(result.references[targets[0].path][0], /report\.md/);
+  assert.match(result.references[targets[0].path][1], /Koncept.*draft\.md/);
+  assert.equal(result.references[targets[1].path].length, 0);
+});
+
+test("usage scan rejects incomplete trees and deletion rejects changes since scanning", async () => {
+  const api = setup(async url => {
+    if (url.includes("/git/ref/heads/")) return response({ object: { sha: "new-head" } });
+    if (url.includes("/git/matching-refs/")) return response([]);
+    if (url.includes("/git/commits/")) return response({ tree: { sha: "tree" } });
+    if (url.includes("/git/trees/")) return response({ truncated: true, tree: [] });
+    throw new Error("Unexpected request: " + url);
+  });
+  const store = api.create({ backendName: "github", token: "token", backendConfig: { repo: "owner/repo" } });
+  await assert.rejects(store.findUsage([{ path: "a.jpg", name: "a.jpg" }], () => {}), /neúplný/);
+  await assert.rejects(store.removeBatch([], { folders: [], files: {} }, null, { head: "old-head", drafts: [] }), /od kontroly změnil/);
+  await assert.rejects(store.removeBatch([], { folders: [], files: {} }, null), /nutné zkontrolovat/);
+});
+
+test("deletion stops if draft branches changed after the usage scan", async () => {
+  const calls = [];
+  const api = setup(async url => {
+    calls.push(url);
+    if (url.includes("/git/ref/heads/")) return response({ object: { sha: "head" } });
+    if (url.includes("/git/matching-refs/")) return response([{ ref: "refs/heads/cms/news/new", object: { sha: "new-draft" } }]);
+    throw new Error("Deletion must not proceed: " + url);
+  });
+  const store = api.create({ backendName: "github", token: "token", backendConfig: { repo: "owner/repo" } });
+  await assert.rejects(store.removeBatch([], { folders: [], files: {} }, null, { head: "head", drafts: [] }), /Koncepty se od kontroly změnily/);
+  assert.equal(calls.length, 2);
 });

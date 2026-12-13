@@ -17,6 +17,13 @@ permalink: /nabor/
       {{ nabor_content.body | md | safe }}
     </div>
 
+    {% if categories.items.length %}
+      <h2>Tréninky podle kategorií</h2>
+      {% for cat in categories.items %}
+        {% include "partials/youth-category-info.njk" %}
+      {% endfor %}
+    {% endif %}
+
     {% if nabor_content.contactName or nabor_content.contactEmail or nabor_content.contactPhone %}
     <div style="margin-top:2rem;padding:1.5rem;background:var(--bg-card);border-radius:12px;border:1px solid var(--border);">
       <h3 style="margin-top:0;">Kontakt</h3>

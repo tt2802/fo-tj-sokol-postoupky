@@ -1,3 +1,5 @@
+const relatedMatchLinks = require('./_includes/match-related.cjs');
+
 // Match detail pages for Mladez categories
 module.exports = class {
   data() {
@@ -70,6 +72,8 @@ ${m.homeScore !== null && m.homeScore !== undefined && m.awayScore !== null && m
 ${liveHtml}
 
 ${videoHtml}
+
+${relatedMatchLinks(m, data.collections && data.collections.news, data.galleryComputed && data.galleryComputed.albums, pathPrefix)}
 
 ${m.report ? `<h2>Zpráva ze zápasu</h2><div class="content">${m.report || ''}</div>` : ''}
 

@@ -9,6 +9,7 @@ layout: layouts/page.njk
   <div class="container">
     <h1>Mladší žáci B (U12)</h1>
     <p class="muted">Zápasy a soupiska kategorie Mladší žáci B.</p>
+    {% for cat in categories.items %}{% if cat.id == "mlads-zaci-b" %}{% include "partials/youth-category-info.njk" %}{% endif %}{% endfor %}
   </div>
 </section>
 

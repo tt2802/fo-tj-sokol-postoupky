@@ -14,11 +14,24 @@ permalink: /novinky/
 <section class="section">
   <div class="container">
     {% if collections.news.length %}
+      <div class="content-filters" data-content-filters hidden>
+        <label>Tým
+          <select data-filter-team>
+            <option value="">Všechny týmy</option><option value="club">Celý klub</option><option value="muzi">Muži</option><option value="mladez">Mládež</option><option value="unspecified">Nezařazeno</option>
+          </select>
+        </label>
+        <label>Typ obsahu
+          <select data-filter-type>
+            <option value="">Všechny typy</option><option value="news">Novinky</option><option value="report">Reporty</option><option value="invitation">Pozvánky</option>
+          </select>
+        </label>
+        <p data-filter-empty hidden>Tomuto výběru neodpovídá žádný obsah.</p>
+      </div>
       <div class="grid cards news-cards">
         {% asyncEach post in collections.news %}
-          {% set postAlbum = post.data.album | albumBySlug(gallery.albums) %}
+          {% set postAlbum = post.data.album | albumBySlug(galleryComputed.albums) %}
           {% set postImage = post.data.thumbnail or postAlbum.cover %}
-          <article class="card">
+          <article class="card" data-filter-item data-team="{{ post.data.team or 'unspecified' }}" data-type="{{ post.data.articleType or 'news' }}">
             {% if postImage %}
               <div class="card__media news-card__media">
                 {% image postImage, post.data.title, "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 360px", "news-card__image" %}
@@ -42,3 +55,4 @@ permalink: /novinky/
     {% endif %}
   </div>
 </section>
+<script src="{{ '/assets/js/content-filters.js' | url }}" defer></script>
