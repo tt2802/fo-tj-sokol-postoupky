@@ -31,6 +31,14 @@
       "type": "training",
       "repeat": "weekly",
       "team": "muzi"
+    },
+    {
+      "team": "",
+      "repeat": "none",
+      "title": "Futsalový turnaj trojic",
+      "type": "tournament",
+      "date": "2026-12-27",
+      "location": "Sokolovna Postoupky"
     }
   ]
 }
