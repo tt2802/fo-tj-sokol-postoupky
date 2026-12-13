@@ -37,9 +37,6 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Run all tests
-        run: node --test src/scripts/test-*.js
-
       - name: Synchronize official men's standings
         if: github.event_name == 'workflow_dispatch' && inputs.sync_standings
         run: node src/scripts/sync-league-table.js
@@ -72,6 +69,8 @@ jobs:
           # set production flag so transforms (minify) are applied
           ELEVENTY_ENV=production ELEVENTY_PATH_PREFIX=/ SITE_URL=https://www.fotbalpostoupky.cz npx @11ty/eleventy --config=.eleventy.cjs
 
+      - name: Run all tests
+        run: node --test src/scripts/test-*.js
 
 
       - name: Setup Pages
